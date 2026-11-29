@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ChromaSwitch</AssemblyName>
+    <RootNamespace>ChromaSwitch</RootNamespace>
+    <ApplicationIcon>Assets\ChromaSwitch.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1416;WFO5001;WFO0003</NoWarn>
+
+    <!-- Version: override in CI with -p:Version=x.y.z -->
+    <Version>1.0.0</Version>
+    <Product>ChromaSwitch</Product>
+    <Title>ChromaSwitch</Title>
+    <Description>Per-game color profiles (brightness, contrast, gamma, digital vibrance, hue) for NVIDIA, AMD and Intel GPUs.</Description>
+    <Company>Aizy</Company>
+    <Authors>Aizy (aizy_lazy)</Authors>
+    <Copyright>© 2026 Aizy (aizy_lazy). MIT License.</Copyright>
+
+    <!-- Lean, fast startup -->
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Avoid WPF/WinForms type name clashes in implicit usings. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <InternalsVisibleTo Include="ChromaSwitch.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\ChromaSwitch.ico" />
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\author.jpg" />
+  </ItemGroup>
+
+</Project>

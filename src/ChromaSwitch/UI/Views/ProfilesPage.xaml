@@ -1,0 +1,383 @@
+<UserControl x:Class="ChromaSwitch.UI.Views.ProfilesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:ChromaSwitch.UI"
+             x:Name="Page">
+    <Grid Margin="28,0,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="272" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═════════════ Profile list ═════════════ -->
+        <DockPanel Margin="0,0,0,24">
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Profiles" Style="{StaticResource H1}" ToolTip="When several games match, the one higher in the list wins" />
+                    
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="ListMore" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="More" Click="ListMore_Click" Margin="0,0,4,0" />
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddGameCommand}" Padding="12,7" ToolTip="Add a game">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Foreground="White" FontSize="12" Margin="0,0,7,0" />
+                            <TextBlock Text="Add game" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <ListBox Style="{StaticResource PlainList}" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}"
+                     ItemContainerStyle="{StaticResource CardItem}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="40" Height="40">
+                                <Border CornerRadius="11" Background="{Binding TileBrush}" Opacity="0.95" />
+                                <Border CornerRadius="11" Background="{StaticResource Surface3Brush}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="17" Foreground="{StaticResource Text2Brush}" />
+                                </Border>
+                                <TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="13" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border CornerRadius="11" Background="{StaticResource Surface2Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
+                                    <Image Source="{Binding Icon}" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                            </Grid>
+                            <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="2" CornerRadius="6" Padding="7,3" Background="{StaticResource GoodSoftBrush}" VerticalAlignment="Center"
+                                    Visibility="{Binding IsActive, Converter={StaticResource BoolVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="6" Height="6" Fill="{StaticResource GoodBrush}" Margin="0,0,5,0" />
+                                    <TextBlock Text="Active" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource GoodBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- ═════════════ Editor ═════════════ -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,0,28,24" DataContext="{Binding Selected}">
+            <StackPanel MaxWidth="980">
+
+                <!-- Header -->
+                <Border Style="{StaticResource Card}" Padding="20,18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="60" Height="60">
+                            <Border CornerRadius="16" Background="{Binding TileBrush}" />
+                            <Border CornerRadius="16" Background="{StaticResource Surface3Brush}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="26" Foreground="{StaticResource Text2Brush}" />
+                            </Border>
+                            <TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border CornerRadius="16" Background="{StaticResource Surface2Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
+                                <Image Source="{Binding Icon}" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                            <TextBox Style="{StaticResource TitleBox}" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True"
+                                     IsReadOnly="{Binding IsDefault}" ToolTip="Click to rename" MaxLength="64" Margin="-4,0,0,0" />
+                            <WrapPanel Margin="0,4,0,0">
+                                <Border Style="{StaticResource Chip}" Padding="8,3" Margin="0,0,6,0" Visibility="{Binding IsActive, Converter={StaticResource BoolVis}}" Background="{StaticResource GoodSoftBrush}" BorderThickness="0">
+                                    <TextBlock Text="● Active now" FontSize="11" Foreground="{StaticResource GoodBrush}" FontWeight="SemiBold" />
+                                </Border>
+                                <Border Style="{StaticResource Chip}" Padding="8,3" Margin="0,0,6,0" Visibility="{Binding Source, Converter={StaticResource NullVis}}">
+                                    <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{StaticResource Text2Brush}" />
+                                </Border>
+                                <TextBlock Text="{Binding ColorSummary}" FontSize="12" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </WrapPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,0" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
+                                <TextBlock Text="Enabled" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" />
+                            </StackPanel>
+                            <Button x:Name="ProfileMore" Style="{StaticResource IconButton}" Content="&#xE712;" Margin="6,0,0,0" ToolTip="More actions" Click="ProfileMore_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Color card -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Color" Style="{StaticResource H2}" VerticalAlignment="Center" />
+                                <ContentPresenter Content="{Binding DataContext, ElementName=Page}" ContentTemplate="{StaticResource ColorModeBadge}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,0">
+                                <Border Style="{StaticResource SegmentHost}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource Segment}" Content="All channels" IsChecked="{Binding ChannelAll}" />
+                                        <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding ChannelRed}">
+                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource RedChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Red" /></StackPanel>
+                                        </RadioButton>
+                                        <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding ChannelGreen}">
+                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource GreenChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Green" /></StackPanel>
+                                        </RadioButton>
+                                        <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding ChannelBlue}">
+                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource BlueChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Blue" /></StackPanel>
+                                        </RadioButton>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="Live preview" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                           ToolTip="While you move a slider, your whole screen shows the result. It stops when you pick another profile or leave this window." />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DataContext.LivePreview, ElementName=Page}" Margin="0,0,14,0"
+                                          ToolTip="While you move a slider, your whole screen shows the result. It stops when you pick another profile or leave this window." />
+                                <Button x:Name="TemplatesButton" Padding="11,6" Click="Templates_Click" ToolTip="Start from a preset look">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE790;" FontSize="12" Margin="0,0,7,0" />
+                                        <TextBlock Text="Presets" />
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" Margin="7,1,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource IconButton}" Content="&#xE7A7;" Command="{Binding RevertCommand}" ToolTip="Undo changes made since you opened this profile" Margin="4,0,0,0" />
+                                <Button Style="{StaticResource IconButton}" Content="&#xE72C;" Command="{Binding ResetColorCommand}" ToolTip="Reset to driver defaults (50% / 50% / 1.00)" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel>
+
+                            <!-- Sliders (always full width so they never collapse) -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="44" />
+                                    <RowDefinition Height="44" />
+                                    <RowDefinition Height="44" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="44" />
+                                    <RowDefinition Height="44" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Style="{StaticResource Icon}" Text="&#xE706;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="Brightness" Style="{StaticResource Label}" />
+                                <Slider Grid.Row="0" Grid.Column="2" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
+                                        Value="{Binding Brightness}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="50" />
+                                <TextBox Grid.Row="0" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
+                                         Text="{Binding Brightness, Converter={StaticResource Num}, ConverterParameter=0|%, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True" />
+
+                                <TextBlock Grid.Row="1" Style="{StaticResource Icon}" Text="&#xE793;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="Contrast" Style="{StaticResource Label}" />
+                                <Slider Grid.Row="1" Grid.Column="2" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
+                                        Value="{Binding Contrast}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="50" />
+                                <TextBox Grid.Row="1" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
+                                         Text="{Binding Contrast, Converter={StaticResource Num}, ConverterParameter=0|%, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True" />
+
+                                <TextBlock Grid.Row="2" Style="{StaticResource Icon}" Text="&#xE9D9;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Gamma" Style="{StaticResource Label}" />
+                                <Slider Grid.Row="2" Grid.Column="2" Minimum="0.3" Maximum="2.8" SmallChange="0.01" LargeChange="0.1" VerticalAlignment="Center"
+                                        Value="{Binding Gamma}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="1" />
+                                <TextBox Grid.Row="2" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
+                                         Text="{Binding Gamma, Converter={StaticResource Num}, ConverterParameter=0.00, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True" />
+
+                                <TextBlock Grid.Row="3" Grid.ColumnSpan="4" Style="{StaticResource Sub}" Foreground="{StaticResource WarnBrush}" Margin="0,2,0,6"
+                                           Text="Channels differ: these sliders set all three"
+                                           Visibility="{Binding ChannelsDiffer, Converter={StaticResource BoolVis}}" />
+
+                                <Border Grid.Row="4" Grid.ColumnSpan="4" Height="1" Background="{StaticResource StrokeBrush}" Margin="0,8,0,6" />
+
+                                <TextBlock Grid.Row="5" Style="{StaticResource Icon}" Text="&#xE790;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DataContext.VibranceHint, ElementName=Page}" Style="{StaticResource Label}" TextWrapping="Wrap" />
+                                <Slider Grid.Row="5" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource VibranceGradient}"
+                                        Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
+                                        Value="{Binding Vibrance}" ui:SliderAssist.ResetValue="50"
+                                        IsEnabled="{Binding DataContext.VibranceAvailable, ElementName=Page}" />
+                                <TextBox Grid.Row="5" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
+                                         Text="{Binding Vibrance, Converter={StaticResource Num}, ConverterParameter=0|%, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True"
+                                         IsEnabled="{Binding DataContext.VibranceAvailable, ElementName=Page}" />
+
+                                <TextBlock Grid.Row="6" Style="{StaticResource Icon}" Text="&#xE771;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="6" Grid.Column="1" Text="Hue" Style="{StaticResource Label}" />
+                                <Slider Grid.Row="6" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource HueGradient}"
+                                        Minimum="0" Maximum="359" SmallChange="1" LargeChange="10" VerticalAlignment="Center"
+                                        Value="{Binding Hue}" ui:SliderAssist.ResetValue="0"
+                                        IsEnabled="{Binding DataContext.HueAvailable, ElementName=Page}" />
+                                <TextBox Grid.Row="6" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
+                                         Text="{Binding Hue, Converter={StaticResource Num}, ConverterParameter=0|°, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True"
+                                         IsEnabled="{Binding DataContext.HueAvailable, ElementName=Page}" />
+
+                                <Border Grid.Row="7" Grid.ColumnSpan="4" Background="{StaticResource InfoSoftBrush}" CornerRadius="9" Padding="12,8" Margin="0,8,0,0"
+                                        Visibility="{Binding DataContext.VibranceAvailable, ElementName=Page, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Fix" VerticalAlignment="Center"
+                                                Command="{Binding DataContext.OpenSystemCommand, ElementName=Page}" />
+                                        <TextBlock Style="{StaticResource Sub}" Text="Vibrance unavailable on this GPU" />
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Preview -->
+                            <Grid Margin="0,18,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="TONE CURVE" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                                    <ui:CurveView Height="126" Settings="{Binding Color}" Version="{Binding ColorVersion}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                <TextBlock Text="TEST PATTERN" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                                <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="10" />
+                                            <RowDefinition Height="56" />
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="22" />
+                                        </Grid.RowDefinitions>
+                                        <Rectangle Fill="{StaticResource HueGradient}" />
+                                        <UniformGrid Grid.Row="1" Rows="1">
+                                            <Rectangle Fill="#C0C0C0" /><Rectangle Fill="#FFFF00" /><Rectangle Fill="#00FFFF" /><Rectangle Fill="#00FF00" />
+                                            <Rectangle Fill="#FF00FF" /><Rectangle Fill="#FF0000" /><Rectangle Fill="#0000FF" />
+                                        </UniformGrid>
+                                        <UniformGrid Grid.Row="2" Rows="1">
+                                            <Rectangle Fill="#0000FF" /><Rectangle Fill="#131313" /><Rectangle Fill="#FF00FF" /><Rectangle Fill="#131313" />
+                                            <Rectangle Fill="#00FFFF" /><Rectangle Fill="#131313" /><Rectangle Fill="#C0C0C0" />
+                                        </UniformGrid>
+                                        <UniformGrid Grid.Row="3" Rows="1">
+                                            <Rectangle Fill="#000000" /><Rectangle Fill="#111111" /><Rectangle Fill="#222222" /><Rectangle Fill="#333333" />
+                                            <Rectangle Fill="#444444" /><Rectangle Fill="#555555" /><Rectangle Fill="#666666" /><Rectangle Fill="#777777" />
+                                            <Rectangle Fill="#888888" /><Rectangle Fill="#999999" /><Rectangle Fill="#AAAAAA" /><Rectangle Fill="#BBBBBB" />
+                                            <Rectangle Fill="#CCCCCC" /><Rectangle Fill="#DDDDDD" /><Rectangle Fill="#EEEEEE" /><Rectangle Fill="#FFFFFF" />
+                                        </UniformGrid>
+                                    </Grid>
+                                </Border>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Activation -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
+                    <StackPanel>
+                        <TextBlock Text="Activation" Style="{StaticResource H2}" Margin="0,0,0,14" />
+                        <ItemsControl ItemsSource="{Binding Rules}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Chip}" Margin="0,0,8,8" Padding="10,4,4,4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontSize="13" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                                        <Setter Property="Text" Value="&#xE7FC;" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Kind}" Value="Folder">
+                                                                <Setter Property="Text" Value="&#xE8B7;" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Display}" VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="12" MaxWidth="480" TextTrimming="CharacterEllipsis" ToolTip="{Binding Display}" />
+                                            <Button Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="9" Content="&#xE711;" Margin="6,0,0,0" ToolTip="Remove"
+                                                    Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Sub}" Foreground="{StaticResource WarnBrush}" Margin="0,0,0,8"
+                                   Text="Add the game so this profile can switch on."
+                                   Visibility="{Binding HasRules, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
+                        <WrapPanel>
+                            <Button Command="{Binding AddRunningCommand}" Margin="0,0,8,0" Padding="12,7" ToolTip="Pick from apps that are open right now">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0" /><TextBlock Text="Running app" /></StackPanel>
+                            </Button>
+                            <Button Command="{Binding AddExeCommand}" Margin="0,0,8,0" Padding="12,7" ToolTip="Choose the game's .exe">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;" FontSize="12" Margin="0,0,7,0" /><TextBlock Text=".exe" /></StackPanel>
+                            </Button>
+                            <Button Command="{Binding AddFolderCommand}" Padding="12,7" ToolTip="Anything inside this folder activates the profile (covers launchers and anti-cheat bootstrappers)">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" FontSize="12" Margin="0,0,7,0" /><TextBlock Text="Folder" /></StackPanel>
+                            </Button>
+                        </WrapPanel>
+
+                        <WrapPanel Margin="0,18,0,0">
+                            <Border Style="{StaticResource SegmentHost}" Margin="0,0,12,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" Content="When focused" GroupName="Act"
+                                                 ToolTip="Alt-tab away and your Default colors come back (recommended)"
+                                                 IsChecked="{Binding Activation, Converter={StaticResource EnumEq}, ConverterParameter=Focused}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="While running" GroupName="Act"
+                                                 ToolTip="Stays on from launch until the game closes, even when you alt-tab"
+                                                 IsChecked="{Binding Activation, Converter={StaticResource EnumEq}, ConverterParameter=Running}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" Content="All monitors" GroupName="Tgt"
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=All}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="Game's monitor" GroupName="Tgt"
+                                                 ToolTip="Other monitors keep your Default colors"
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=GameMonitor}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="Pick…" GroupName="Tgt"
+                                                 ToolTip="Choose which monitors; the rest keep your Default colors"
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Selected}" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Monitors}" Margin="0,12,0,0" Visibility="{Binding ShowMonitorPicker, Converter={StaticResource BoolVis}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource ChipToggle}" IsChecked="{Binding IsSelected}" ToolTip="{Binding Detail}">
+                                        <TextBlock Text="{Binding Label}" />
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Shortcut -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,14"
+                        ToolTip="Press anywhere, even in game, to force this profile on. Press again for automatic.">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Shortcut" Style="{StaticResource H2}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:HotkeyBox Hotkey="{Binding Hotkey}" Width="220" FontFamily="{StaticResource MonoFont}" FontSize="12.5" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" Command="{Binding ClearHotkeyCommand}" ToolTip="Clear shortcut" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

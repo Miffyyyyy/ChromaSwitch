@@ -1,0 +1,25 @@
+<Window x:Class="ChromaSwitch.UI.OsdWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        Topmost="True" ShowActivated="False" Focusable="False" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        Left="-10000" Top="-10000" Opacity="0" Title="ChromaSwitch OSD">
+    <Border x:Name="Card" Margin="18" CornerRadius="16" Padding="18,12,22,12" Background="#E6121620"
+            BorderBrush="#3A4256" BorderThickness="1" MinWidth="240">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="22" ShadowDepth="4" Opacity="0.55" />
+        </Border.Effect>
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="Slide" Y="0" />
+        </Border.RenderTransform>
+        <StackPanel Orientation="Horizontal">
+            <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource AccentGradient}" Margin="0,0,14,0">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE790;" Foreground="White" FontSize="16" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="TitleText" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                <TextBlock x:Name="SubText" FontSize="12" Foreground="{StaticResource Text2Brush}" Margin="0,2,0,0" MaxWidth="420" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
