@@ -46,11 +46,9 @@ ChromaSwitch checks your drivers on first launch. If something's missing (for ex
 
 Grab the latest from **[Releases](https://github.com/Miffyyyyy/ChromaSwitch/releases/latest)**:
 
-- `ChromaSwitch-x.y.z-Setup.exe`: installer (no admin needed)
-- `ChromaSwitch-x.y.z-win-x64-portable.zip`: portable; unzip anywhere, settings stay next to the exe
+- `ChromaSwitch-x.y.z-win-x64-portable.zip`: unzip anywhere and run `ChromaSwitch.exe`; settings stay next to the exe
 
-
-No .NET install required.
+No install and no .NET required.
 
 ## FAQ
 
