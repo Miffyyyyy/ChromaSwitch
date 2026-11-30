@@ -127,18 +127,12 @@ public sealed class ProfileViewModel : ObservableObject
     {
         get
         {
-            if (IsDefault)
-                return C.Engine.States.Count < 2 ? "Desktop & everything else" : Model.Target switch
-                {
-                    MonitorTarget.All => "Desktop · all monitors",
-                    MonitorTarget.Selected => "Desktop · picked monitors",
-                    _ => "Desktop · main monitor",
-                };
+            if (IsDefault) return C.Engine.States.Count < 2 ? "Desktop & everything else" : $"Desktop · {MonitorShort}";
             if (!Model.Enabled) return "Disabled";
             if (Model.Rules.Count == 0) return "No apps assigned yet";
             var first = Model.Rules.FirstOrDefault(r => r.Kind == RuleKind.ExeName)?.Value ?? Path.GetFileName(Model.Rules[0].Value);
             var more = Model.Rules.Count > 1 ? $" +{Model.Rules.Count - 1}" : "";
-            return $"{first}{more} · {(Model.Activation == ActivationMode.Focused ? "when focused" : "while running")}";
+            return $"{first}{more} · {(Model.Activation == ActivationMode.Focused ? "when focused" : "while running")}" + (C.Engine.States.Count > 1 ? $" · {MonitorShort}" : "");
         }
     }
 
@@ -328,11 +322,19 @@ public sealed class ProfileViewModel : ObservableObject
         }
     }
 
-    public bool ShowMonitorPicker => Model.Target == MonitorTarget.Selected && (IsDefault || ShowTargetChoice);
-    /// <summary>Default profile: choose which monitors ChromaSwitch controls at all.</summary>
-    public bool ShowControlledChoice => IsDefault && C.Engine.States.Count > 1;
-    /// <summary>Game/app profiles: their own monitor choice (only shown with 2+ monitors).</summary>
-    public bool ShowTargetChoice => !IsDefault && C.Engine.States.Count > 1;
+    public bool ShowMonitorPicker => Model.Target == MonitorTarget.Selected;
+    /// <summary>Which monitors this profile colors, at the top of the editor (only with 2+ monitors).</summary>
+    public bool ShowMonitorRow => C.Engine.States.Count > 1;
+    public string MonitorRowTip => IsDefault
+        ? "Monitors your Default colors go on. Others are left alone so you can set them yourself (e.g. NVIDIA Control Panel)."
+        : "Monitors this game/app colors while it's on. A monitor the Default profile doesn't use gets its own colors back after.";
+    string MonitorShort => Model.Target switch
+    {
+        MonitorTarget.All => "all monitors",
+        MonitorTarget.GameMonitor => "its monitor",
+        MonitorTarget.Selected => Model.MonitorIds.Count == 1 ? "1 monitor" : $"{Model.MonitorIds.Count} monitors",
+        _ => "main monitor",
+    };
 
     IEnumerable<DisplayState> PickableMonitors => C.Engine.States;
     public ObservableCollection<MonitorChoice> Monitors { get; }
@@ -345,7 +347,7 @@ public sealed class ProfileViewModel : ObservableObject
         Monitors.Clear();
         foreach (var st in PickableMonitors)
             Monitors.Add(new MonitorChoice(this, st.Display, Model.MonitorIds.Contains(st.Display.Id, StringComparer.OrdinalIgnoreCase)));
-        RaiseAll(nameof(MultipleMonitors), nameof(ShowControlledChoice), nameof(ShowTargetChoice), nameof(ShowMonitorPicker));
+        RaiseAll(nameof(MultipleMonitors), nameof(ShowMonitorRow), nameof(ShowMonitorPicker), nameof(Subtitle));
     }
 
     internal void MonitorSelectionChanged()
@@ -354,6 +356,7 @@ public sealed class ProfileViewModel : ObservableObject
         var connected = Monitors.Select(m => m.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Model.MonitorIds = Model.MonitorIds.Where(id => !connected.Contains(id))
             .Concat(Monitors.Where(m => m.IsSelected).Select(m => m.Id)).ToList();
+        RaiseAll(nameof(Subtitle));
         C.ProfileEdited(Model, structural: true);
     }
 
