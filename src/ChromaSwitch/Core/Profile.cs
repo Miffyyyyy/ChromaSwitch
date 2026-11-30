@@ -198,7 +198,7 @@ public sealed class Profile
     public bool Enabled { get; set; } = true;
     public List<MatchRule> Rules { get; set; } = [];
     public ActivationMode Activation { get; set; } = ActivationMode.Focused;
-    public MonitorTarget Target { get; set; } = MonitorTarget.Main;
+    public MonitorTarget Target { get; set; } = MonitorTarget.GameMonitor; // game/apps follow their window; Default is set to Main
     public List<string> MonitorIds { get; set; } = [];
     public ColorSettings Color { get; set; } = new();
     public Hotkey? Hotkey { get; set; }
@@ -239,7 +239,7 @@ public sealed class Profile
 
 public sealed class AppSettings
 {
-    public const int CurrentSchema = 4;
+    public const int CurrentSchema = 5;
     public int SchemaVersion { get; set; } = CurrentSchema;
     public List<Profile> Profiles { get; set; } = [];
 
@@ -324,11 +324,13 @@ public sealed class AppSettings
             SchemaVersion = 3;
         }
 
-        // v3 -> v4: every profile picks its own monitors; game/apps that were on the old "All" default start on the main monitor.
-        if (SchemaVersion < 4)
+        // v3 -> v5: every profile picks its own monitors; game/apps on the old "All" default (or the short-lived
+        // "Main" default of unreleased v4 builds) follow their window instead.
+        if (SchemaVersion < 5)
         {
-            foreach (var p in Profiles.Where(p => !p.IsDefault && p.Target == MonitorTarget.All)) p.Target = MonitorTarget.Main;
-            SchemaVersion = 4;
+            var old = SchemaVersion < 4 ? MonitorTarget.All : MonitorTarget.Main;
+            foreach (var p in Profiles.Where(p => !p.IsDefault && p.Target == old)) p.Target = MonitorTarget.GameMonitor;
+            SchemaVersion = 5;
         }
     }
 }

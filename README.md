@@ -35,7 +35,7 @@ Set your colors once per game and forget about it. When the game is in focus, Ch
 
 - **Per-game profiles**: brightness, contrast and gamma (per channel, like NVCP), plus digital vibrance and hue
 - **Automatic switching** when a game is focused, or for as long as it runs
-- **Monitors per profile**: every profile picks its own: main monitor (default), the game's own monitor, all, or ones you pick. Monitors no profile is using are left alone for you to set yourself (e.g. in NVCP); if a game/app borrows one, it gets its own colors back afterwards
+- **Monitors per profile**: Default colors go on your main monitor; each game/app follows its own window (move it to another monitor and the colors move with it), or uses the main monitor, all, or ones you pick. Monitors no profile is using are left alone for you to set yourself (e.g. in NVCP), and get their own colors back after a game/app used them
 - **Finds your games** in Steam, Epic, GOG, Ubisoft, Xbox, Battle.net, Riot and more, or from running apps
 - **Live preview** while you tune, with a tone curve and test pattern
 - **In-game reference shots**: press **Alt + P** in any game or app to save a full-resolution screenshot to its profile, then tune against it fullscreen with the real colors applied (hold Space to compare)

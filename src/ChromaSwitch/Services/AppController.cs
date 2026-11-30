@@ -83,6 +83,7 @@ public sealed class AppController : IDisposable
         _foreground = new ForegroundWatcher(dispatcher);
         _foreground.ForegroundChanged += _ => { _fgDebounce.Stop(); _fgDebounce.Start(); };
         _fgDebounce.Tick += (_, _) => { _fgDebounce.Stop(); OnForegroundChanged(_foreground.Current); };
+        _foreground.MonitorChanged += OnWindowMovedMonitor;
 
         _processes = new ProcessWatcher(dispatcher);
         _processes.Changed += () => Evaluate(animate: true);
@@ -143,6 +144,17 @@ public sealed class AppController : IDisposable
             if (RecentUnmatched.Count > 8) RecentUnmatched.RemoveAt(RecentUnmatched.Count - 1);
         }
         if (evaluate) Evaluate(animate: true);
+    }
+
+    /// <summary>The focused game/app moved to another monitor: "Its monitor" profiles follow it.</summary>
+    void OnWindowMovedMonitor(IntPtr hwnd)
+    {
+        if (hwnd != _fgHwnd) return; // a foreground change is pending; that path re-reads the monitor
+        var gdi = DisplayManager.GdiNameForWindow(hwnd);
+        if (gdi == null || string.Equals(gdi, _fgGdi, StringComparison.OrdinalIgnoreCase)) return;
+        Logger.Info($"{_fgProcess?.ExeName ?? "Window"} moved to {gdi.TrimStart('\\', '.')}");
+        _fgGdi = gdi;
+        Evaluate(animate: true);
     }
 
     Profile? FindMatch(ProcessIdentity proc, bool focusedOnly)

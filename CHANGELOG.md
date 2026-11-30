@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-- Monitors per profile: each profile picks its monitors (Main by default, its own monitor, All, or Pick). Monitors no profile uses are left alone for you to adjust yourself; a game/app that borrows one gives it back with its own colors (existing setups switch to Main once)
+- Monitors per profile, at the top of each profile: Default uses the main monitor; game/apps follow their window by default (move it to another monitor and the colors move within about a second), or use Main, All or Pick. Monitors no profile uses are left alone for you to adjust yourself, and get their own colors back after a game/app used them
 - In-game reference shots: Alt + P captures a full-resolution screenshot of the focused game or app into its profile; fullscreen preview with live sliders and hold-Space compare
 - Shorter default shortcuts: Ctrl + F9 panic reset, Ctrl + F10 game filter on/off, Ctrl + F11 cycle profiles (old defaults are upgraded automatically)
 - Wording now says "game/app" throughout

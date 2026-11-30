@@ -464,13 +464,20 @@ public class HotkeyTests
         s.Sanitize();
         Assert.Equal(MonitorTarget.Main, s.Default.Target);
         Assert.Equal(AppSettings.CurrentSchema, s.SchemaVersion);
-        // Game/app profiles on the old "All" default start on the main monitor; deliberate choices stay.
-        Assert.Equal(MonitorTarget.Main, s.Profiles.Single(p => p.Name == "A").Target);
+        // Game/app profiles on the old "All" default follow their window; deliberate choices stay.
+        Assert.Equal(MonitorTarget.GameMonitor, s.Profiles.Single(p => p.Name == "A").Target);
         Assert.Equal(MonitorTarget.GameMonitor, s.Profiles.Single(p => p.Name == "B").Target);
         Assert.Equal(MonitorTarget.Selected, s.Profiles.Single(p => p.Name == "C").Target);
 
         var newGame = new Profile { Name = "New" };
-        Assert.Equal(MonitorTarget.Main, newGame.Target);
+        Assert.Equal(MonitorTarget.GameMonitor, newGame.Target);
+
+        // Unreleased v4 builds defaulted game/apps to Main.
+        var v4 = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(
+            "{\"SchemaVersion\":4,\"Profiles\":[{\"Name\":\"Default\",\"IsDefault\":true,\"Target\":\"Main\"},{\"Name\":\"A\",\"Target\":\"Main\"}]}", SettingsStore.Json)!;
+        v4.Sanitize();
+        Assert.Equal(MonitorTarget.Main, v4.Default.Target);
+        Assert.Equal(MonitorTarget.GameMonitor, v4.Profiles.Single(p => p.Name == "A").Target);
 
         s.Default.Target = MonitorTarget.All;  // user picks All later
         s.Sanitize();
