@@ -2,6 +2,7 @@
 
 ## 1.1.0
 
+- Main monitor by default: ChromaSwitch now only changes your main monitor and leaves the others alone for you to adjust yourself. Choose Main / All / Pick on the Default profile (existing setups switch to Main once)
 - In-game reference shots: Alt + P captures a full-resolution screenshot of the focused game or app into its profile; fullscreen preview with live sliders and hold-Space compare
 - Shorter default shortcuts: Ctrl + F9 panic reset, Ctrl + F10 game filter on/off, Ctrl + F11 cycle profiles (old defaults are upgraded automatically)
 - Wording now says "game/app" throughout

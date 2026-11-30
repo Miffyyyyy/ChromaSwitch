@@ -3,7 +3,8 @@ using System.Text.Json.Serialization;
 namespace ChromaSwitch.Core;
 
 public enum ActivationMode { Focused, Running }
-public enum MonitorTarget { All, GameMonitor, Selected }
+/// <summary>For a game profile: which of ChromaSwitch's monitors it colors. For the Default profile: which monitors ChromaSwitch controls at all.</summary>
+public enum MonitorTarget { All, GameMonitor, Selected, Main }
 public enum RuleKind { ExeName, Folder }
 public enum ExitBehavior { KeepDefault, ResetNeutral }
 
@@ -238,7 +239,7 @@ public sealed class Profile
 
 public sealed class AppSettings
 {
-    public const int CurrentSchema = 2;
+    public const int CurrentSchema = 3;
     public int SchemaVersion { get; set; } = CurrentSchema;
     public List<Profile> Profiles { get; set; } = [];
 
@@ -281,7 +282,7 @@ public sealed class AppSettings
         var defaults = Profiles.Where(p => p.IsDefault).ToList();
         if (defaults.Count == 0)
         {
-            Profiles.Insert(0, new Profile { Name = "Default", IsDefault = true });
+            Profiles.Insert(0, new Profile { Name = "Default", IsDefault = true, Target = MonitorTarget.Main });
         }
         else
         {
@@ -291,7 +292,7 @@ public sealed class AppSettings
         }
         var def = Profiles[0];
         def.Rules.Clear();
-        def.Target = MonitorTarget.All;
+        if (def.Target == MonitorTarget.GameMonitor) def.Target = MonitorTarget.Main;
         def.Enabled = true;
 
         // Duplicate ids (hand-edited files / imports).
@@ -314,6 +315,13 @@ public sealed class AppSettings
             if (CycleHotkey == null || CycleHotkey.SameAs(new Hotkey(cas, 0x43))) CycleHotkey = DefaultCycle;
             CaptureHotkey ??= DefaultCapture;
             SchemaVersion = 2;
+        }
+
+        // v2 -> v3: ChromaSwitch controls only the main monitor unless told otherwise; other monitors are the user's.
+        if (SchemaVersion < 3)
+        {
+            def.Target = MonitorTarget.Main;
+            SchemaVersion = 3;
         }
     }
 }

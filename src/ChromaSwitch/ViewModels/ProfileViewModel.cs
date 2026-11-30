@@ -127,7 +127,13 @@ public sealed class ProfileViewModel : ObservableObject
     {
         get
         {
-            if (IsDefault) return "Desktop & everything else";
+            if (IsDefault)
+                return C.Engine.States.Count < 2 ? "Desktop & everything else" : Model.Target switch
+                {
+                    MonitorTarget.All => "Desktop · all monitors",
+                    MonitorTarget.Selected => "Desktop · picked monitors",
+                    _ => "Desktop · main monitor",
+                };
             if (!Model.Enabled) return "Disabled";
             if (Model.Rules.Count == 0) return "No apps assigned yet";
             var first = Model.Rules.FirstOrDefault(r => r.Kind == RuleKind.ExeName)?.Value ?? Path.GetFileName(Model.Rules[0].Value);
@@ -316,23 +322,31 @@ public sealed class ProfileViewModel : ObservableObject
                 if (primary != null) Model.MonitorIds.Add(primary);
                 RebuildMonitors(force: true);
             }
-            RaiseAll(nameof(Target), nameof(ShowMonitorPicker));
+            RaiseAll(nameof(Target), nameof(ShowMonitorPicker), nameof(Subtitle));
             C.ProfileEdited(Model, structural: true);
+            if (IsDefault) C.Evaluate(animate: true); // hand monitors over / take them back
         }
     }
 
-    public bool ShowMonitorPicker => Model.Target == MonitorTarget.Selected;
+    public bool ShowMonitorPicker => Model.Target == MonitorTarget.Selected && (IsDefault || ShowTargetChoice);
+    /// <summary>Default profile: choose which monitors ChromaSwitch controls at all.</summary>
+    public bool ShowControlledChoice => IsDefault && C.Engine.States.Count > 1;
+    /// <summary>Game profiles: only worth choosing when ChromaSwitch controls more than one monitor.</summary>
+    public bool ShowTargetChoice => !IsDefault && C.Engine.States.Count(s => C.IsControlled(s.Display)) > 1;
+
+    /// <summary>The Default profile picks from every monitor; game profiles from the ones ChromaSwitch controls.</summary>
+    IEnumerable<DisplayState> PickableMonitors => IsDefault ? C.Engine.States : C.Engine.States.Where(s => C.IsControlled(s.Display));
     public ObservableCollection<MonitorChoice> Monitors { get; }
     public bool MultipleMonitors => C.Engine.States.Count > 1;
 
     public void RebuildMonitors(bool force = false)
     {
-        var ids = C.Engine.States.Select(s => s.Display.Id).ToList();
+        var ids = PickableMonitors.Select(s => s.Display.Id).ToList();
         if (!force && ids.SequenceEqual(Monitors.Select(m => m.Id))) return;
         Monitors.Clear();
-        foreach (var st in C.Engine.States)
+        foreach (var st in PickableMonitors)
             Monitors.Add(new MonitorChoice(this, st.Display, Model.MonitorIds.Contains(st.Display.Id, StringComparer.OrdinalIgnoreCase)));
-        Raise(nameof(MultipleMonitors));
+        RaiseAll(nameof(MultipleMonitors), nameof(ShowControlledChoice), nameof(ShowTargetChoice), nameof(ShowMonitorPicker));
     }
 
     internal void MonitorSelectionChanged()

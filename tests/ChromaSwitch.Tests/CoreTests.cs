@@ -105,7 +105,7 @@ public class ShortcutMigrationTests
         Assert.Equal("Ctrl + F10", s.ToggleAutoHotkey!.ToString());
         Assert.True(s.CycleHotkey!.SameAs(custom));
         Assert.Equal("Alt + P", s.CaptureHotkey!.ToString());
-        Assert.Equal(2, s.SchemaVersion);
+        Assert.Equal(AppSettings.CurrentSchema, s.SchemaVersion);
     }
 }
 
@@ -445,6 +445,32 @@ public class HotkeyTests
         m = NvcpColor.MatchByName(["S24E450", "VG27AQ", "VG27AQ"], ["ASUS VG27AQ", "Samsung S24E450", "ASUS VG27AQ"]);
         Assert.Single(m);
         Assert.Equal(1, m[0]);
+    }
+
+    [Fact]
+    public void New_settings_control_only_the_main_monitor()
+    {
+        var s = new AppSettings();
+        s.Sanitize();
+        Assert.Equal(MonitorTarget.Main, s.Default.Target);
+    }
+
+    [Fact]
+    public void Older_settings_switch_to_main_monitor_once_then_keep_the_users_choice()
+    {
+        var s = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(
+            "{\"SchemaVersion\":2,\"Profiles\":[{\"Name\":\"Default\",\"IsDefault\":true,\"Target\":\"All\"}]}", SettingsStore.Json)!;
+        s.Sanitize();
+        Assert.Equal(MonitorTarget.Main, s.Default.Target);
+        Assert.Equal(AppSettings.CurrentSchema, s.SchemaVersion);
+
+        s.Default.Target = MonitorTarget.All;  // user picks All later
+        s.Sanitize();
+        Assert.Equal(MonitorTarget.All, s.Default.Target);
+
+        s.Default.Target = MonitorTarget.GameMonitor; // meaningless for Default
+        s.Sanitize();
+        Assert.Equal(MonitorTarget.Main, s.Default.Target);
     }
 
     [Fact]

@@ -43,6 +43,13 @@ public sealed class ColorEngine : IDisposable
     public AmdColor Amd { get; }
     public SoftwareColor Software { get; } = new();
 
+    /// <summary>
+    /// Which monitors ChromaSwitch is allowed to touch. Everything else is the user's: never
+    /// written, enforced, reset or restored.
+    /// </summary>
+    public Func<DisplayInfo, bool> IsControlled { get; set; } = _ => true;
+    bool Controlled(DisplayState st) => IsControlled(st.Display);
+
     public bool SoftwareSaturationEnabled { get; set; }
     public int TransitionMs { get; set; } = 300;
     public bool Enforce { get; set; } = true;
@@ -55,9 +62,10 @@ public sealed class ColorEngine : IDisposable
 
     public IReadOnlyCollection<DisplayState> States => _states.Values;
 
-    public ColorEngine(Dispatcher dispatcher)
+    public ColorEngine(Dispatcher dispatcher, Func<DisplayInfo, bool>? isControlled = null)
     {
         _dispatcher = dispatcher;
+        if (isControlled != null) IsControlled = isControlled;
         Nvidia = new NvidiaColor();
         if (Nvidia.Available)
         {
@@ -98,7 +106,7 @@ public sealed class ColorEngine : IDisposable
             st.NativeVibrance = st.Vendor?.SupportsVibrance(d.GdiName) == true;
             st.NativeHue = st.Vendor?.SupportsHue(d.GdiName) == true;
             bool nvcp = UsesNvcp(d.GdiName) && !d.IsHdr;
-            if (nvcp && !st.NvcpGamma)
+            if (nvcp && !st.NvcpGamma && Controlled(st))
             {
                 // Hand gamma over to NVIDIA: drop any Windows ramp so nothing stacks on top.
                 var ramp = GammaController.Read(d.GdiName);
@@ -227,7 +235,26 @@ public sealed class ColorEngine : IDisposable
 
     void ApplyTo(DisplayState st, ColorSettings s, bool force)
     {
-        if (Suspended) return;
+        if (Suspended || !Controlled(st)) return;
+        Write(st, s, force);
+    }
+
+    /// <summary>
+    /// One last write to a monitor ChromaSwitch is letting go of (so a game look doesn't stay on it);
+    /// after this it's never touched again until it's controlled again.
+    /// </summary>
+    public void Release(string gdi, ColorSettings look)
+    {
+        if (Suspended || !_states.TryGetValue(gdi, out var st)) return;
+        st.From = look.Clone();
+        st.Target = look.Clone();
+        st.Overrides.Clear();
+        if (!st.Current.SameAs(look)) Write(st, look, force: false);
+        StateChanged?.Invoke();
+    }
+
+    void Write(DisplayState st, ColorSettings s, bool force)
+    {
         var gdi = st.Display.GdiName;
 
         // NVIDIA: brightness/contrast/gamma straight into NVCP's own setting (GPU pipeline, no layer).
@@ -275,6 +302,7 @@ public sealed class ColorEngine : IDisposable
         }
         // Use the look of the monitor that differs most from neutral (usually the game's).
         var pick = _states.Values
+            .Where(Controlled)
             .OrderByDescending(s => Math.Abs(s.Current.Vibrance - 50) + (s.Current.Hue == 0 ? 0 : 10))
             .FirstOrDefault();
         if (pick != null) Software.Apply(pick.Current.Vibrance, pick.Current.Hue);
@@ -310,6 +338,7 @@ public sealed class ColorEngine : IDisposable
         {
             try
             {
+                if (!Controlled(st)) continue;
                 if (st.NvcpGamma) Nvcp?.Apply(st.Display.GdiName, look);
                 else if (!st.Display.IsHdr) GammaController.Apply(st.Display.GdiName, GammaMath.BuildRamp(look), out _, out _);
                 if (st.NativeVibrance) st.Vendor?.SetVibrance(st.Display.GdiName, look.Vibrance);
@@ -330,7 +359,7 @@ public sealed class ColorEngine : IDisposable
         var now = DateTime.UtcNow;
         foreach (var st in _states.Values)
         {
-            if (now < st.BackoffUntil) continue;
+            if (now < st.BackoffUntil || !Controlled(st)) continue;
             bool overridden = false;
             try
             {

@@ -67,7 +67,7 @@ public sealed class AppController : IDisposable
     {
         _dispatcher = dispatcher;
         Store = store;
-        Engine = new ColorEngine(dispatcher)
+        Engine = new ColorEngine(dispatcher, IsControlled)
         {
             TransitionMs = Settings.TransitionMs,
             Enforce = Settings.Enforce,
@@ -213,15 +213,25 @@ public sealed class AppController : IDisposable
         }
 
         var targets = new Dictionary<string, ColorSettings>(StringComparer.OrdinalIgnoreCase);
+        var controlledBefore = string.Join("|", _controlled.Order());
         foreach (var st in Engine.States)
         {
             var d = st.Display;
+            if (!IsControlled(d))
+            {
+                // Just handed back to the user: put the at-rest look on it once, then leave it alone.
+                if (_controlled.Remove(d.GdiName)) Engine.Release(d.GdiName, def.Color);
+                continue;
+            }
+            _controlled.Add(d.GdiName);
             ColorSettings look = PanicActive ? ColorSettings.Neutral : def.Color;
             if (active != null && !active.IsDefault && Targets(active, d, activeGdi)) look = active.Color;
             else if (active is { IsDefault: true }) look = active.Color;
             targets[d.GdiName] = look;
         }
+        _controlled.RemoveWhere(g => !Engine.States.Any(s => string.Equals(s.Display.GdiName, g, StringComparison.OrdinalIgnoreCase)));
         Engine.SetTargets(targets, animate, force);
+        if (controlledBefore != string.Join("|", _controlled.Order())) ControlledChanged?.Invoke();
 
         var newActive = active ?? def;
         bool changed = newActive.Id != ActiveProfile.Id || mode != Mode || applied.Id != AppliedProfile.Id || baseMode != AppliedMode;
@@ -240,9 +250,32 @@ public sealed class AppController : IDisposable
         }
     }
 
+    /// <summary>
+    /// Monitors ChromaSwitch controls, chosen on the Default profile (main monitor by default).
+    /// The rest are left for the user to adjust themselves (NVIDIA Control Panel, monitor OSD…).
+    /// </summary>
+    public bool IsControlled(DisplayInfo d)
+    {
+        var def = Settings.Default;
+        return def.Target switch
+        {
+            MonitorTarget.All => true,
+            // Picked monitors; if none of them is plugged in right now, fall back to the main one.
+            MonitorTarget.Selected when def.MonitorIds.Count > 0 &&
+                (Engine == null || Engine.States.Any(s => def.MonitorIds.Contains(s.Display.Id, StringComparer.OrdinalIgnoreCase)))
+                => def.MonitorIds.Contains(d.Id, StringComparer.OrdinalIgnoreCase),
+            _ => d.IsPrimary || !(Engine?.States.Any(s => s.Display.IsPrimary) ?? true), // main monitor (or every one if Windows reports none)
+        };
+    }
+
+    readonly HashSet<string> _controlled = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Raised when monitors are handed to or taken back from ChromaSwitch.</summary>
+    public event Action? ControlledChanged;
+
     static bool Targets(Profile p, DisplayInfo d, string? gameGdi) => p.Target switch
     {
         MonitorTarget.All => true,
+        MonitorTarget.Main => d.IsPrimary,
         MonitorTarget.GameMonitor => gameGdi == null ? d.IsPrimary : string.Equals(d.GdiName, gameGdi, StringComparison.OrdinalIgnoreCase),
         MonitorTarget.Selected => p.MonitorIds.Count == 0 || p.MonitorIds.Contains(d.Id, StringComparer.OrdinalIgnoreCase),
         _ => true,

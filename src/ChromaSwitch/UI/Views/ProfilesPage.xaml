@@ -329,6 +329,45 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Monitors ChromaSwitch controls (Default profile only) -->
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,14" Visibility="{Binding ShowControlledChoice, Converter={StaticResource BoolVis}}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Monitors" Style="{StaticResource H2}" VerticalAlignment="Center"
+                                       ToolTip="ChromaSwitch only changes these. Other monitors are left alone, so you can set them yourself (e.g. NVIDIA Control Panel)." />
+                            <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" Content="Main" GroupName="Ctl"
+                                                 ToolTip="Only your main monitor. Others are yours to adjust."
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Main}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="All" GroupName="Ctl"
+                                                 ToolTip="Every monitor"
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=All}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="Pick…" GroupName="Ctl"
+                                                 ToolTip="Choose which monitors ChromaSwitch changes"
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Selected}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Monitors}" Margin="0,12,0,0" Visibility="{Binding ShowMonitorPicker, Converter={StaticResource BoolVis}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource ChipToggle}" IsChecked="{Binding IsSelected}" ToolTip="{Binding Detail}">
+                                        <TextBlock Text="{Binding Label}" />
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
                 <!-- Activation -->
                 <Border Style="{StaticResource Card}" Margin="0,14,0,0" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
                     <StackPanel>
@@ -387,7 +426,7 @@
                                                  IsChecked="{Binding Activation, Converter={StaticResource EnumEq}, ConverterParameter=Running}" />
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,8">
+                            <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,8" Visibility="{Binding ShowTargetChoice, Converter={StaticResource BoolVis}}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource Segment}" Content="All monitors" GroupName="Tgt"
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=All}" />

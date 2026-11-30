@@ -35,7 +35,7 @@ Set your colors once per game and forget about it. When the game is in focus, Ch
 
 - **Per-game profiles**: brightness, contrast and gamma (per channel, like NVCP), plus digital vibrance and hue
 - **Automatic switching** when a game is focused, or for as long as it runs
-- **Per-monitor**: all monitors, only the game's monitor, or ones you pick
+- **Main monitor by default**: ChromaSwitch only changes your main monitor and leaves the others for you to set yourself (e.g. in NVCP). Switch to all monitors or pick them on the Default profile; each game/app can then use all of them, only its own monitor, or ones you pick
 - **Finds your games** in Steam, Epic, GOG, Ubisoft, Xbox, Battle.net, Riot and more, or from running apps
 - **Live preview** while you tune, with a tone curve and test pattern
 - **In-game reference shots**: press **Alt + P** in any game or app to save a full-resolution screenshot to its profile, then tune against it fullscreen with the real colors applied (hold Space to compare)
@@ -81,7 +81,7 @@ Windows limits extreme gamma ramps by default. Open *System & GPU* → *Unlock f
 Windows ignores gamma ramps while HDR is on. Vibrance and hue still work.
 
 **The screen looks wrong!**
-Press **Ctrl + F9** to reset every monitor to neutral instantly.
+Press **Ctrl + F9** to reset ChromaSwitch's monitors to neutral instantly.
 
 ## Build from source
 
