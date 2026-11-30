@@ -189,7 +189,7 @@ public partial class App : Application
             if (_controller != null)
             {
                 var s = _controller.Settings;
-                _controller.Engine.EmergencyRestore(s.OnExit == Core.ExitBehavior.ResetNeutral ? Core.ColorSettings.Neutral : s.Default.Color);
+                _controller.Engine.EmergencyRestore(s.OnExit == Core.ExitBehavior.ResetNeutral ? Core.ColorSettings.Neutral : s.Default.Color, _controller.BorrowedLooks);
                 _controller.Store.SaveNow();
             }
         }

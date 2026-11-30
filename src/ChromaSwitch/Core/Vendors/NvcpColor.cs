@@ -187,9 +187,7 @@ public sealed class NvcpColor : IDisposable
                 foreach (var (di, oi) in MatchByName(displays.Select(d => d.Name).ToList(), outputs.Select(o => o.Name).ToList()))
                 {
                     var o = outputs[oi];
-                    var mine = nvidia.GetVibranceLevel(displays[di].Gdi);
-                    var theirs = VibranceAt(Address(o.Gpu, o.Display));
-                    if (mine.HasValue && theirs.HasValue && mine != theirs) continue; // names agree, hardware doesn't
+                    if (!VibranceAgrees(displays[di].Gdi, Address(o.Gpu, o.Display), nvidia)) continue; // names agree, hardware doesn't
                     found[displays[di].Gdi] = o;
                 }
 
@@ -217,6 +215,23 @@ public sealed class NvcpColor : IDisposable
         {
             lock (_gate) { _addresses.Clear(); Mapping = new Dictionary<string, Output>(); }
             Logger.Error("NVCP mapping failed", ex);
+        }
+    }
+
+    /// <summary>
+    /// NVAPI and NVCP report the same vibrance for the same monitor. NVCP's copy can lag a moment
+    /// behind a fresh change, so a mismatch is re-checked for a short while before it counts.
+    /// </summary>
+    bool VibranceAgrees(string gdi, IntPtr address, NvidiaColor nvidia)
+    {
+        var sw = Stopwatch.StartNew();
+        while (true)
+        {
+            var mine = nvidia.GetVibranceLevel(gdi);
+            var theirs = VibranceAt(address);
+            if (mine == null || theirs == null || mine == theirs) return true;
+            if (sw.ElapsedMilliseconds > 500) return false;
+            Thread.Sleep(40);
         }
     }
 

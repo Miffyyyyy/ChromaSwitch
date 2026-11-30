@@ -89,7 +89,6 @@ public sealed class MainViewModel : ObservableObject
             RaiseAll(nameof(CaptureWaiting), nameof(CaptureKeyText));
         };
         controller.Toast += ShowToast;
-        controller.ControlledChanged += () => { foreach (var p in Profiles) p.RebuildMonitors(force: true); };
         controller.Engine.StateChanged += () =>
         {
             foreach (var p in Profiles) p.RebuildMonitors();

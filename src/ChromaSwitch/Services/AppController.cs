@@ -212,26 +212,43 @@ public sealed class AppController : IDisposable
             mode = SwitchMode.Preview;
         }
 
+        // Each profile picks its own monitors. The Default profile's monitors are ChromaSwitch's;
+        // a game/app profile can also borrow others while it's on, and they get their own colors back after.
         var targets = new Dictionary<string, ColorSettings>(StringComparer.OrdinalIgnoreCase);
-        var controlledBefore = string.Join("|", _controlled.Order());
         foreach (var st in Engine.States)
         {
             var d = st.Display;
-            if (!IsControlled(d))
+            bool byDefault = CoveredByDefault(d);
+            bool byActive = !PanicActive && active != null && !active.IsDefault && Targets(active, d, activeGdi);
+            if (!byDefault && !byActive)
             {
-                // Just handed back to the user: put the at-rest look on it once, then leave it alone.
-                if (_controlled.Remove(d.GdiName)) Engine.Release(d.GdiName, def.Color);
+                // Handed back: borrowed monitors get exactly what they had; ones the Default profile let go of keep its look.
+                if (_controlled.Remove(d.GdiName))
+                    Engine.Release(d.GdiName, _borrowed.Remove(d.GdiName, out var own) ? own : def.Color);
                 continue;
             }
+            if (byDefault) _borrowed.Remove(d.GdiName);
+            else if (!_controlled.Contains(d.GdiName))
+            {
+                // Remember the user's own look before borrowing it (and fade from it, not from a stale value).
+                var own = Engine.Capture(d.GdiName);
+                _borrowed[d.GdiName] = own;
+                st.Current = own.Clone();
+            }
             _controlled.Add(d.GdiName);
+
             ColorSettings look = PanicActive ? ColorSettings.Neutral : def.Color;
-            if (active != null && !active.IsDefault && Targets(active, d, activeGdi)) look = active.Color;
+            if (byActive) look = active!.Color;
             else if (active is { IsDefault: true }) look = active.Color;
             targets[d.GdiName] = look;
         }
-        _controlled.RemoveWhere(g => !Engine.States.Any(s => string.Equals(s.Display.GdiName, g, StringComparison.OrdinalIgnoreCase)));
+        foreach (var gone in _controlled.Where(g => !Engine.States.Any(s => string.Equals(s.Display.GdiName, g, StringComparison.OrdinalIgnoreCase))).ToList())
+        {
+            _controlled.Remove(gone);
+            _borrowed.Remove(gone);
+        }
+        _evaluated = true;
         Engine.SetTargets(targets, animate, force);
-        if (controlledBefore != string.Join("|", _controlled.Order())) ControlledChanged?.Invoke();
 
         var newActive = active ?? def;
         bool changed = newActive.Id != ActiveProfile.Id || mode != Mode || applied.Id != AppliedProfile.Id || baseMode != AppliedMode;
@@ -251,10 +268,13 @@ public sealed class AppController : IDisposable
     }
 
     /// <summary>
-    /// Monitors ChromaSwitch controls, chosen on the Default profile (main monitor by default).
-    /// The rest are left for the user to adjust themselves (NVIDIA Control Panel, monitor OSD…).
+    /// Monitors ChromaSwitch is touching right now: the Default profile's, plus any the active
+    /// game/app profile borrowed. The rest are left for the user to adjust themselves.
     /// </summary>
-    public bool IsControlled(DisplayInfo d)
+    public bool IsControlled(DisplayInfo d) => _evaluated ? _controlled.Contains(d.GdiName) : CoveredByDefault(d);
+
+    /// <summary>The Default profile's monitors (main monitor unless the user chose otherwise).</summary>
+    public bool CoveredByDefault(DisplayInfo d)
     {
         var def = Settings.Default;
         return def.Target switch
@@ -269,8 +289,15 @@ public sealed class AppController : IDisposable
     }
 
     readonly HashSet<string> _controlled = new(StringComparer.OrdinalIgnoreCase);
-    /// <summary>Raised when monitors are handed to or taken back from ChromaSwitch.</summary>
-    public event Action? ControlledChanged;
+    /// <summary>Monitors a game/app profile borrowed, with the colors they had before (restored after).</summary>
+    readonly Dictionary<string, ColorSettings> _borrowed = new(StringComparer.OrdinalIgnoreCase);
+    bool _evaluated;
+
+    /// <summary>Copy of the borrowed monitors' own colors, for the crash handler.</summary>
+    public IReadOnlyDictionary<string, ColorSettings> BorrowedLooks
+    {
+        get { try { return _borrowed.ToDictionary(k => k.Key, k => k.Value.Clone(), StringComparer.OrdinalIgnoreCase); } catch { return new Dictionary<string, ColorSettings>(); } }
+    }
 
     static bool Targets(Profile p, DisplayInfo d, string? gameGdi) => p.Target switch
     {
@@ -628,6 +655,9 @@ public sealed class AppController : IDisposable
             PreviewProfile = null;
             ManualOverride = null;
             PanicActive = false;
+            // Borrowed monitors get their own colors back; the rest get the exit look.
+            foreach (var (gdi, own) in _borrowed.ToList()) { Engine.Release(gdi, own); _controlled.Remove(gdi); }
+            _borrowed.Clear();
             var look = Settings.OnExit == ExitBehavior.ResetNeutral ? ColorSettings.Neutral : Settings.Default.Color;
             var targets = Engine.States.ToDictionary(s => s.Display.GdiName, _ => look, StringComparer.OrdinalIgnoreCase);
             Engine.SetTargets(targets, animate: false, force: true);

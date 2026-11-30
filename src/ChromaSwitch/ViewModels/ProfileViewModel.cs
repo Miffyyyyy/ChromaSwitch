@@ -331,11 +331,10 @@ public sealed class ProfileViewModel : ObservableObject
     public bool ShowMonitorPicker => Model.Target == MonitorTarget.Selected && (IsDefault || ShowTargetChoice);
     /// <summary>Default profile: choose which monitors ChromaSwitch controls at all.</summary>
     public bool ShowControlledChoice => IsDefault && C.Engine.States.Count > 1;
-    /// <summary>Game profiles: only worth choosing when ChromaSwitch controls more than one monitor.</summary>
-    public bool ShowTargetChoice => !IsDefault && C.Engine.States.Count(s => C.IsControlled(s.Display)) > 1;
+    /// <summary>Game/app profiles: their own monitor choice (only shown with 2+ monitors).</summary>
+    public bool ShowTargetChoice => !IsDefault && C.Engine.States.Count > 1;
 
-    /// <summary>The Default profile picks from every monitor; game profiles from the ones ChromaSwitch controls.</summary>
-    IEnumerable<DisplayState> PickableMonitors => IsDefault ? C.Engine.States : C.Engine.States.Where(s => C.IsControlled(s.Display));
+    IEnumerable<DisplayState> PickableMonitors => C.Engine.States;
     public ObservableCollection<MonitorChoice> Monitors { get; }
     public bool MultipleMonitors => C.Engine.States.Count > 1;
 

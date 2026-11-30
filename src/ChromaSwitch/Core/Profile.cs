@@ -198,7 +198,7 @@ public sealed class Profile
     public bool Enabled { get; set; } = true;
     public List<MatchRule> Rules { get; set; } = [];
     public ActivationMode Activation { get; set; } = ActivationMode.Focused;
-    public MonitorTarget Target { get; set; } = MonitorTarget.All;
+    public MonitorTarget Target { get; set; } = MonitorTarget.Main;
     public List<string> MonitorIds { get; set; } = [];
     public ColorSettings Color { get; set; } = new();
     public Hotkey? Hotkey { get; set; }
@@ -239,7 +239,7 @@ public sealed class Profile
 
 public sealed class AppSettings
 {
-    public const int CurrentSchema = 3;
+    public const int CurrentSchema = 4;
     public int SchemaVersion { get; set; } = CurrentSchema;
     public List<Profile> Profiles { get; set; } = [];
 
@@ -322,6 +322,13 @@ public sealed class AppSettings
         {
             def.Target = MonitorTarget.Main;
             SchemaVersion = 3;
+        }
+
+        // v3 -> v4: every profile picks its own monitors; game/apps that were on the old "All" default start on the main monitor.
+        if (SchemaVersion < 4)
+        {
+            foreach (var p in Profiles.Where(p => !p.IsDefault && p.Target == MonitorTarget.All)) p.Target = MonitorTarget.Main;
+            SchemaVersion = 4;
         }
     }
 }

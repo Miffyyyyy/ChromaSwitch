@@ -338,7 +338,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="Monitors" Style="{StaticResource H2}" VerticalAlignment="Center"
-                                       ToolTip="ChromaSwitch only changes these. Other monitors are left alone, so you can set them yourself (e.g. NVIDIA Control Panel)." />
+                                       ToolTip="Monitors your Default colors go on. Others are left alone so you can set them yourself (e.g. NVIDIA Control Panel); a game/app profile can still use them while it's on." />
                             <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource Segment}" Content="Main" GroupName="Ctl"
@@ -428,13 +428,17 @@
                             </Border>
                             <Border Style="{StaticResource SegmentHost}" Margin="0,0,0,8" Visibility="{Binding ShowTargetChoice, Converter={StaticResource BoolVis}}">
                                 <StackPanel Orientation="Horizontal">
-                                    <RadioButton Style="{StaticResource Segment}" Content="All monitors" GroupName="Tgt"
-                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=All}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="Main monitor" GroupName="Tgt"
+                                                 ToolTip="Only your main monitor"
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Main}" />
                                     <RadioButton Style="{StaticResource Segment}" Content="Its monitor" GroupName="Tgt"
-                                                 ToolTip="Other monitors keep your Default colors"
+                                                 ToolTip="Whichever monitor the game/app is on"
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=GameMonitor}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="All" GroupName="Tgt"
+                                                 ToolTip="Every monitor while it's on. Monitors the Default profile doesn't cover get their own colors back after."
+                                                 IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=All}" />
                                     <RadioButton Style="{StaticResource Segment}" Content="Pick…" GroupName="Tgt"
-                                                 ToolTip="Choose which monitors; the rest keep your Default colors"
+                                                 ToolTip="Choose which monitors"
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Selected}" />
                                 </StackPanel>
                             </Border>

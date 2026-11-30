@@ -331,14 +331,16 @@ public sealed class ColorEngine : IDisposable
     /// <summary>
     /// Thread-agnostic last-resort restore used when the process is crashing:
     /// writes the given look straight to every monitor without timers or the dispatcher.
+    /// Monitors in <paramref name="own"/> (borrowed by a game/app profile) get their own colors back instead.
     /// </summary>
-    public void EmergencyRestore(ColorSettings look)
+    public void EmergencyRestore(ColorSettings fallback, IReadOnlyDictionary<string, ColorSettings>? own = null)
     {
         foreach (var st in _states.Values.ToList())
         {
             try
             {
                 if (!Controlled(st)) continue;
+                var look = own != null && own.TryGetValue(st.Display.GdiName, out var o) ? o : fallback;
                 if (st.NvcpGamma) Nvcp?.Apply(st.Display.GdiName, look);
                 else if (!st.Display.IsHdr) GammaController.Apply(st.Display.GdiName, GammaMath.BuildRamp(look), out _, out _);
                 if (st.NativeVibrance) st.Vendor?.SetVibrance(st.Display.GdiName, look.Vibrance);

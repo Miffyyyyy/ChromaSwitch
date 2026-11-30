@@ -459,10 +459,18 @@ public class HotkeyTests
     public void Older_settings_switch_to_main_monitor_once_then_keep_the_users_choice()
     {
         var s = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(
-            "{\"SchemaVersion\":2,\"Profiles\":[{\"Name\":\"Default\",\"IsDefault\":true,\"Target\":\"All\"}]}", SettingsStore.Json)!;
+            "{\"SchemaVersion\":2,\"Profiles\":[{\"Name\":\"Default\",\"IsDefault\":true,\"Target\":\"All\"}," +
+            "{\"Name\":\"A\",\"Target\":\"All\"},{\"Name\":\"B\",\"Target\":\"GameMonitor\"},{\"Name\":\"C\",\"Target\":\"Selected\",\"MonitorIds\":[\"x\"]}]}", SettingsStore.Json)!;
         s.Sanitize();
         Assert.Equal(MonitorTarget.Main, s.Default.Target);
         Assert.Equal(AppSettings.CurrentSchema, s.SchemaVersion);
+        // Game/app profiles on the old "All" default start on the main monitor; deliberate choices stay.
+        Assert.Equal(MonitorTarget.Main, s.Profiles.Single(p => p.Name == "A").Target);
+        Assert.Equal(MonitorTarget.GameMonitor, s.Profiles.Single(p => p.Name == "B").Target);
+        Assert.Equal(MonitorTarget.Selected, s.Profiles.Single(p => p.Name == "C").Target);
+
+        var newGame = new Profile { Name = "New" };
+        Assert.Equal(MonitorTarget.Main, newGame.Target);
 
         s.Default.Target = MonitorTarget.All;  // user picks All later
         s.Sanitize();
