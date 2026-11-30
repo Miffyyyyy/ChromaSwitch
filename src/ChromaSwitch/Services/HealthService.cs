@@ -64,12 +64,15 @@ public static class HealthService
                 items.Add(new(HealthLevel.Ok, "NVIDIA driver connected",
                     $"{engine.Nvidia.Status}. Digital Vibrance and Hue use the same driver controls as the NVIDIA Control Panel."));
 
-            if (engine.AnyNvcpGamma)
-                items.Add(new(HealthLevel.Ok, "All colors use NVIDIA's own controls",
-                    "Brightness, contrast, gamma, vibrance and hue are set through the NVIDIA Control Panel's own settings: no Windows layer, no extra latency, and NVCP shows the same values."));
-            else if (engine.Nvidia.Available && engine.Nvidia.DisplayCount > 1)
-                items.Add(new(HealthLevel.Info, "Brightness/contrast/gamma use Windows on multi-monitor NVIDIA setups",
-                    "With more than one NVIDIA monitor, ChromaSwitch applies brightness, contrast and gamma through Windows' color curve per monitor. Vibrance and hue still use NVIDIA's controls."));
+            var nvidiaScreens = engine.States.Where(s => ReferenceEquals(s.Vendor, engine.Nvidia)).ToList();
+            var onCurve = nvidiaScreens.Where(s => !s.NvcpGamma).ToList();
+            if (engine.AnyNvcpGamma && onCurve.Count == 0)
+                items.Add(new(HealthLevel.Ok, nvidiaScreens.Count > 1 ? $"All colors use NVIDIA's own controls on all {nvidiaScreens.Count} monitors" : "All colors use NVIDIA's own controls",
+                    "Brightness, contrast, gamma, vibrance and hue are set through the NVIDIA Control Panel's own settings, per monitor: no Windows layer, no extra latency, and NVCP shows the same values."));
+            else if (engine.Nvidia.Available && onCurve.Count > 0)
+                items.Add(new(HealthLevel.Info, $"Brightness/contrast/gamma use Windows on {string.Join(", ", onCurve.Select(s => s.Display.Label))}",
+                    (onCurve.Any(s => s.Display.IsHdr) ? "HDR is on there, and NVIDIA's desktop color doesn't apply in HDR. " : "ChromaSwitch couldn't safely confirm which NVIDIA Control Panel monitor that is, so it uses Windows' color curve instead of risking the wrong screen. ") +
+                    "Vibrance and hue still use NVIDIA's controls."));
 
             if (!IsNvcpInstalled())
                 items.Add(new(HealthLevel.Warning, "NVIDIA Control Panel isn't installed",

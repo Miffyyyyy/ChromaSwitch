@@ -80,6 +80,7 @@ public sealed class ColorEngine : IDisposable
         Nvidia.Refresh();
         Amd.Refresh();
         var displays = DisplayManager.Enumerate();
+        Nvcp?.Map(displays.Where(d => Nvidia.SupportsVibrance(d.GdiName)).Select(d => (d.GdiName, d.FriendlyName)).ToList(), Nvidia);
         var alive = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var d in displays)
         {
@@ -122,10 +123,10 @@ public sealed class ColorEngine : IDisposable
     }
 
     /// <summary>
-    /// NVCP's API targets "its" display through an all-zero address, which is only unambiguous
-    /// with a single NVIDIA-driven monitor; other setups keep the Windows ramp.
+    /// NVIDIA monitors whose NVCP address was confirmed use NVCP's own setting; any monitor that
+    /// couldn't be confirmed (or isn't on NVIDIA) keeps the Windows ramp.
     /// </summary>
-    bool UsesNvcp(string gdi) => Nvcp != null && Nvidia.DisplayCount == 1 && Nvidia.SupportsVibrance(gdi);
+    bool UsesNvcp(string gdi) => Nvcp?.Has(gdi) == true;
 
     public bool AnyNvcpGamma => _states.Values.Any(s => s.NvcpGamma);
 
@@ -146,7 +147,7 @@ public sealed class ColorEngine : IDisposable
         try
         {
             var ramp = GammaController.Read(gdi);
-            if (UsesNvcp(gdi) && Nvcp!.Current() is { } cur)
+            if (UsesNvcp(gdi) && Nvcp!.Current(gdi) is { } cur)
             {
                 s.Red = cur.r; s.Green = cur.g; s.Blue = cur.b;
             }
@@ -232,7 +233,7 @@ public sealed class ColorEngine : IDisposable
         // NVIDIA: brightness/contrast/gamma straight into NVCP's own setting (GPU pipeline, no layer).
         if (st.NvcpGamma)
         {
-            if ((force || !st.Current.SameGammaAs(s)) && !Nvcp!.Apply(s))
+            if ((force || !st.Current.SameGammaAs(s)) && !Nvcp!.Apply(gdi, s))
             {
                 if (st.Gamma != GammaResult.Failed) Logger.Warn($"NVIDIA rejected color settings for {st.Display.ShortGdiName}");
                 st.Gamma = GammaResult.Failed;
@@ -309,7 +310,7 @@ public sealed class ColorEngine : IDisposable
         {
             try
             {
-                if (st.NvcpGamma) Nvcp?.Apply(look);
+                if (st.NvcpGamma) Nvcp?.Apply(st.Display.GdiName, look);
                 else if (!st.Display.IsHdr) GammaController.Apply(st.Display.GdiName, GammaMath.BuildRamp(look), out _, out _);
                 if (st.NativeVibrance) st.Vendor?.SetVibrance(st.Display.GdiName, look.Vibrance);
                 if (st.NativeHue) st.Vendor?.SetHue(st.Display.GdiName, look.Hue);
@@ -336,7 +337,7 @@ public sealed class ColorEngine : IDisposable
                 // Only defend non-neutral gamma: when neutral we leave other apps (f.lux etc.) alone.
                 if (st.NvcpGamma)
                 {
-                    if (!st.Target.GammaIsNeutral && !Nvcp!.Matches(st.Target)) overridden = true;
+                    if (!st.Target.GammaIsNeutral && !Nvcp!.Matches(st.Display.GdiName, st.Target)) overridden = true;
                 }
                 else if (!st.Display.IsHdr && st.ExpectedRamp != null && !st.Target.GammaIsNeutral)
                 {

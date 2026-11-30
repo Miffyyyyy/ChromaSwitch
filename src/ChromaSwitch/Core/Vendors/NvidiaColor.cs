@@ -174,6 +174,33 @@ public sealed class NvidiaColor : IVendorColor
         }
     }
 
+    /// <summary>Raw driver vibrance level (DVC-Ex units), used to tell identical monitors apart.</summary>
+    public int? GetVibranceLevel(string gdi)
+    {
+        if (!TryHandle(gdi, out var h)) return null;
+        lock (_gate)
+        {
+            try { return ReadDvcEx(h)?[1]; }
+            catch { return null; }
+        }
+    }
+
+    public bool SetVibranceLevel(string gdi, int level)
+    {
+        if (_setDvcEx == null || !TryHandle(gdi, out var h)) return false;
+        lock (_gate)
+        {
+            try
+            {
+                var ex = ReadDvcEx(h);
+                if (ex == null || level < ex[2] || level > ex[3]) return false;
+                ex[1] = level;
+                return _setDvcEx(h, 0, ex) == NVAPI_OK;
+            }
+            catch { return false; }
+        }
+    }
+
     public int? GetHue(string gdi)
     {
         if (_getHue == null || !TryHandle(gdi, out var h)) return null;

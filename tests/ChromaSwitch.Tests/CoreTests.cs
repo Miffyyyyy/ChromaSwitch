@@ -419,6 +419,35 @@ public class HotkeyTests
     }
 
     [Fact]
+    public void Nvcp_monitor_names_match_windows_names()
+    {
+        // NVCP adds the maker; Windows doesn't.
+        var m = NvcpColor.MatchByName(["MXG G24IF-20", "S24E450"], ["MXG G24IF-20", "Samsung S24E450"]);
+        Assert.Equal(0, m[0]);
+        Assert.Equal(1, m[1]);
+
+        // Order doesn't matter, a third NVCP output with no Windows display is ignored.
+        m = NvcpColor.MatchByName(["S24E450", "DELL U2720Q"], ["Dell U2720Q", "LG 27GL850", "Samsung S24E450"]);
+        Assert.Equal(2, m[0]);
+        Assert.Equal(0, m[1]);
+    }
+
+    [Fact]
+    public void Nvcp_identical_or_unnamed_monitors_are_not_guessed()
+    {
+        // Two of the same model: names can't tell them apart (the vibrance check does that).
+        var m = NvcpColor.MatchByName(["VG27AQ", "VG27AQ"], ["ASUS VG27AQ", "ASUS VG27AQ"]);
+        Assert.Empty(m);
+        // Missing / generic names never match.
+        m = NvcpColor.MatchByName(["", "XY"], ["", "XY"]);
+        Assert.Empty(m);
+        // One unique, one duplicated.
+        m = NvcpColor.MatchByName(["S24E450", "VG27AQ", "VG27AQ"], ["ASUS VG27AQ", "Samsung S24E450", "ASUS VG27AQ"]);
+        Assert.Single(m);
+        Assert.Equal(1, m[0]);
+    }
+
+    [Fact]
     public void Old_saved_shortcuts_still_load()
     {
         var hk = System.Text.Json.JsonSerializer.Deserialize<Hotkey>("{\"Modifiers\":7,\"Key\":82}", SettingsStore.Json)!;
@@ -450,13 +479,21 @@ public class HardwareTests
                 var before = engine.States.ToDictionary(s => s.Display.GdiName, s => s.Current.Clone());
                 try
                 {
-                    var look = new ColorSettings { Vibrance = 63, Red = new() { Gamma = 1.15 }, Green = new() { Gamma = 1.15 }, Blue = new() { Gamma = 1.15 } };
-                    engine.SetTargets(engine.States.ToDictionary(s => s.Display.GdiName, _ => look), animate: false);
+                    // A different look per monitor, so a mix-up between monitors shows up as a readback failure.
+                    var looks = engine.States.Select((st, i) => (st.Display.GdiName, look: new ColorSettings
+                    {
+                        Vibrance = 63,
+                        Red = new() { Gamma = 1.10 + i * 0.05 }, Green = new() { Gamma = 1.10 + i * 0.05 }, Blue = new() { Gamma = 1.10 + i * 0.05 },
+                    })).ToDictionary(x => x.GdiName, x => x.look, StringComparer.OrdinalIgnoreCase);
+                    engine.SetTargets(looks, animate: false);
                     foreach (var st in engine.States.Where(s => !s.Display.IsHdr))
                     {
+                        var look = looks[st.Display.GdiName];
+                        if (ReferenceEquals(st.Vendor, engine.Nvidia) && engine.Nvcp != null)
+                            Assert.True(st.NvcpGamma, $"{st.Display.Label} should be mapped to its NVIDIA Control Panel monitor");
                         if (st.NvcpGamma)
                         {
-                            Assert.True(engine.Nvcp!.Matches(look), "NVCP readback");
+                            Assert.True(engine.Nvcp!.Matches(st.Display.GdiName, look), $"NVCP readback on {st.Display.Label}");
                             Assert.True(GammaMath.IsIdentity(GammaController.Read(st.Display.GdiName)!), "no Windows layer in NVIDIA mode");
                         }
                         else
@@ -482,5 +519,28 @@ public class HardwareTests
         t.Start();
         t.Join();
         if (failure != null) throw new Exception("Hardware test failed", failure);
+    }
+
+    [Fact]
+    public void Nvcp_mapping_without_names_matches_mapping_with_names()
+    {
+        if (Environment.GetEnvironmentVariable("CHROMASWITCH_HW_TEST") != "1") return;
+        var nvidia = new NvidiaColor();
+        if (!nvidia.Available) return;
+        var nvcp = new NvcpColor();
+        if (!nvcp.Available) return;
+
+        var displays = DisplayManager.Enumerate().Where(d => nvidia.SupportsVibrance(d.GdiName)).ToList();
+        var vibrance = displays.ToDictionary(d => d.GdiName, d => nvidia.GetVibranceLevel(d.GdiName));
+
+        nvcp.Map(displays.Select(d => (d.GdiName, d.FriendlyName)).ToList(), nvidia);
+        var byName = nvcp.Mapping.ToDictionary(k => k.Key, k => k.Value);
+        Assert.Equal(displays.Count, byName.Count);
+
+        // Same monitors with no names at all: like two identical models, only the vibrance nudge can tell them apart.
+        nvcp.Map(displays.Select(d => (d.GdiName, "")).ToList(), nvidia);
+        Assert.Equal(byName, nvcp.Mapping.ToDictionary(k => k.Key, k => k.Value));
+
+        foreach (var d in displays) Assert.Equal(vibrance[d.GdiName], nvidia.GetVibranceLevel(d.GdiName)); // nudge undone
     }
 }

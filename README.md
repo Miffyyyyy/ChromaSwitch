@@ -54,7 +54,7 @@ Set your colors once per game and forget about it. When the game is in focus, Ch
 | **AMD** | ✅ gamma ramp | ✅ ADL (Adrenalin) | ✅ ADL |
 | **Intel / other** | ✅ gamma ramp | ✅ software saturation (opt-in) | ✅ software |
 
-¹ On NVIDIA, all five controls go through the same driver settings as the NVIDIA Control Panel, so NVCP always shows the same values and nothing stacks. Setups with several NVIDIA monitors currently use the Windows color curve for brightness/contrast/gamma.
+¹ On NVIDIA, all five controls go through the same driver settings as the NVIDIA Control Panel, so NVCP always shows the same values and nothing stacks. This works per monitor with any number of NVIDIA monitors and GPUs; each one is matched to its NVCP entry (even two identical models), and a monitor that can't be confirmed safely, or is in HDR, falls back to the Windows color curve. In mixed setups, the NVIDIA monitors stay native and the others use their own row below.
 
 ChromaSwitch checks your drivers on first launch. If something's missing (for example the NVIDIA Control Panel or AMD Software), it tells you what to install.
 
