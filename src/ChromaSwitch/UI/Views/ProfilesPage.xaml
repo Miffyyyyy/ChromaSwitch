@@ -18,10 +18,10 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button x:Name="ListMore" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="More" Click="ListMore_Click" Margin="0,0,4,0" />
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddGameCommand}" Padding="12,7" ToolTip="Add a game">
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddGameCommand}" Padding="12,7" ToolTip="Add a game or app">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Foreground="White" FontSize="12" Margin="0,0,7,0" />
-                            <TextBlock Text="Add game" />
+                            <TextBlock Text="Add game/app" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -67,6 +67,21 @@
         <!-- ═════════════ Editor ═════════════ -->
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,0,28,24" DataContext="{Binding Selected}">
             <StackPanel MaxWidth="980">
+                <Border CornerRadius="12" Padding="14,10" Margin="0,0,0,14" Background="{StaticResource AccentSoftBrush}"
+                        BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
+                        Visibility="{Binding DataContext.CaptureWaiting, ElementName=Page, Converter={StaticResource BoolVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding DataContext.CancelCaptureCommand, ElementName=Page}" Padding="12,6" VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE722;" FontSize="18" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Waiting for your shot" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource Sub}">
+                                <Run Text="Switch to your game or app and press" />
+                                <Run Text="{Binding DataContext.CaptureKeyText, ElementName=Page, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
 
                 <!-- Header -->
                 <Border Style="{StaticResource Card}" Padding="20,18">
@@ -244,34 +259,72 @@
                                     <ui:CurveView Height="126" Settings="{Binding Color}" Version="{Binding ColorVersion}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                <TextBlock Text="TEST PATTERN" Style="{StaticResource Caption}" Margin="0,0,0,8" />
-                                <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="10" />
-                                            <RowDefinition Height="56" />
-                                            <RowDefinition Height="8" />
-                                            <RowDefinition Height="22" />
-                                        </Grid.RowDefinitions>
-                                        <Rectangle Fill="{StaticResource HueGradient}" />
-                                        <UniformGrid Grid.Row="1" Rows="1">
-                                            <Rectangle Fill="#C0C0C0" /><Rectangle Fill="#FFFF00" /><Rectangle Fill="#00FFFF" /><Rectangle Fill="#00FF00" />
-                                            <Rectangle Fill="#FF00FF" /><Rectangle Fill="#FF0000" /><Rectangle Fill="#0000FF" />
-                                        </UniformGrid>
-                                        <UniformGrid Grid.Row="2" Rows="1">
-                                            <Rectangle Fill="#0000FF" /><Rectangle Fill="#131313" /><Rectangle Fill="#FF00FF" /><Rectangle Fill="#131313" />
-                                            <Rectangle Fill="#00FFFF" /><Rectangle Fill="#131313" /><Rectangle Fill="#C0C0C0" />
-                                        </UniformGrid>
-                                        <UniformGrid Grid.Row="3" Rows="1">
-                                            <Rectangle Fill="#000000" /><Rectangle Fill="#111111" /><Rectangle Fill="#222222" /><Rectangle Fill="#333333" />
-                                            <Rectangle Fill="#444444" /><Rectangle Fill="#555555" /><Rectangle Fill="#666666" /><Rectangle Fill="#777777" />
-                                            <Rectangle Fill="#888888" /><Rectangle Fill="#999999" /><Rectangle Fill="#AAAAAA" /><Rectangle Fill="#BBBBBB" />
-                                            <Rectangle Fill="#CCCCCC" /><Rectangle Fill="#DDDDDD" /><Rectangle Fill="#EEEEEE" /><Rectangle Fill="#FFFFFF" />
-                                        </UniformGrid>
+                                    <DockPanel Margin="0,-4,0,4">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" Padding="2">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Segment}" Padding="8,2" FontSize="11" Content="Test pattern" IsChecked="{Binding ShowTestPattern}" />
+                                                <RadioButton Style="{StaticResource Segment}" Padding="8,2" FontSize="11" Content="Game/app shot" IsChecked="{Binding ShowReference}"
+                                                             IsEnabled="{Binding HasReference}" ToolTip="Capture a screenshot from your game or app to see your colors on it" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="REFERENCE" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <Grid Height="126">
+                                        <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+                                                Visibility="{Binding ShowTestPattern, Converter={StaticResource BoolVis}}">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="12" />
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="9" />
+                                                    <RowDefinition Height="26" />
+                                                </Grid.RowDefinitions>
+                                                <Rectangle Fill="{StaticResource HueGradient}" />
+                                                <UniformGrid Grid.Row="1" Rows="1">
+                                                    <Rectangle Fill="#C0C0C0" /><Rectangle Fill="#FFFF00" /><Rectangle Fill="#00FFFF" /><Rectangle Fill="#00FF00" />
+                                                    <Rectangle Fill="#FF00FF" /><Rectangle Fill="#FF0000" /><Rectangle Fill="#0000FF" />
+                                                </UniformGrid>
+                                                <UniformGrid Grid.Row="2" Rows="1">
+                                                    <Rectangle Fill="#0000FF" /><Rectangle Fill="#131313" /><Rectangle Fill="#FF00FF" /><Rectangle Fill="#131313" />
+                                                    <Rectangle Fill="#00FFFF" /><Rectangle Fill="#131313" /><Rectangle Fill="#C0C0C0" />
+                                                </UniformGrid>
+                                                <UniformGrid Grid.Row="3" Rows="1">
+                                                    <Rectangle Fill="#000000" /><Rectangle Fill="#111111" /><Rectangle Fill="#222222" /><Rectangle Fill="#333333" />
+                                                    <Rectangle Fill="#444444" /><Rectangle Fill="#555555" /><Rectangle Fill="#666666" /><Rectangle Fill="#777777" />
+                                                    <Rectangle Fill="#888888" /><Rectangle Fill="#999999" /><Rectangle Fill="#AAAAAA" /><Rectangle Fill="#BBBBBB" />
+                                                    <Rectangle Fill="#CCCCCC" /><Rectangle Fill="#DDDDDD" /><Rectangle Fill="#EEEEEE" /><Rectangle Fill="#FFFFFF" />
+                                                </UniformGrid>
+                                            </Grid>
+                                        </Border>
+                                        <Button Visibility="{Binding ShowReference, Converter={StaticResource BoolVis}}" Command="{Binding OpenViewerCommand}"
+                                                Padding="0" Background="Black" BorderThickness="1" BorderBrush="{StaticResource StrokeBrush}" ToolTip="Fullscreen preview with this profile's colors">
+                                            <Grid ClipToBounds="True">
+                                                <Image Source="{Binding Reference}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6" CornerRadius="6" Padding="6,3" Background="#B3000000">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE740;" FontSize="10" Foreground="White" Margin="0,0,5,0" />
+                                                        <TextBlock Text="Fullscreen" FontSize="10.5" Foreground="White" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Button>
                                     </Grid>
-                                </Border>
                                 </StackPanel>
                             </Grid>
+                            <DockPanel Margin="0,12,0,0">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding ReferenceInfo}" Style="{StaticResource Sub}" FontSize="11" VerticalAlignment="Center" />
+                                <WrapPanel>
+                                    <Button Command="{Binding CaptureReferenceCommand}" Padding="11,6" Margin="0,0,8,0"
+                                            ToolTip="Grab a full-resolution screenshot from your game or app to tune against">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE722;" FontSize="12" Margin="0,0,7,0" /><TextBlock Text="Capture from game/app" /></StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding OpenViewerCommand}" Padding="11,6" Margin="0,0,8,0" Visibility="{Binding HasReference, Converter={StaticResource BoolVis}}">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE740;" FontSize="12" Margin="0,0,7,0" /><TextBlock Text="Fullscreen preview" /></StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding RemoveReferenceCommand}" Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Remove reference shot"
+                                            Visibility="{Binding HasReference, Converter={StaticResource BoolVis}}" />
+                                </WrapPanel>
+                            </DockPanel>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -309,7 +362,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Style="{StaticResource Sub}" Foreground="{StaticResource WarnBrush}" Margin="0,0,0,8"
-                                   Text="Add the game so this profile can switch on."
+                                   Text="Add the game or app so this profile can switch on."
                                    Visibility="{Binding HasRules, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                         <WrapPanel>
                             <Button Command="{Binding AddRunningCommand}" Margin="0,0,8,0" Padding="12,7" ToolTip="Pick from apps that are open right now">
@@ -338,7 +391,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource Segment}" Content="All monitors" GroupName="Tgt"
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=All}" />
-                                    <RadioButton Style="{StaticResource Segment}" Content="Game's monitor" GroupName="Tgt"
+                                    <RadioButton Style="{StaticResource Segment}" Content="Its monitor" GroupName="Tgt"
                                                  ToolTip="Other monitors keep your Default colors"
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=GameMonitor}" />
                                     <RadioButton Style="{StaticResource Segment}" Content="Pick…" GroupName="Tgt"

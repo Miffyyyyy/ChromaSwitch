@@ -238,7 +238,8 @@ public sealed class Profile
 
 public sealed class AppSettings
 {
-    public int SchemaVersion { get; set; } = 1;
+    public const int CurrentSchema = 2;
+    public int SchemaVersion { get; set; } = CurrentSchema;
     public List<Profile> Profiles { get; set; } = [];
 
     public bool AutoSwitch { get; set; } = true;
@@ -252,9 +253,16 @@ public sealed class AppSettings
     public bool SoftwareSaturation { get; set; }
     public ExitBehavior OnExit { get; set; } = ExitBehavior.KeepDefault;
 
-    public Hotkey? ToggleAutoHotkey { get; set; } = new(Interop.Native.MOD_CONTROL | Interop.Native.MOD_ALT | Interop.Native.MOD_SHIFT, 0x46); // F: game filter on/off
-    public Hotkey? CycleHotkey { get; set; } = new(Interop.Native.MOD_CONTROL | Interop.Native.MOD_ALT | Interop.Native.MOD_SHIFT, 0x43);      // C
-    public Hotkey? PanicHotkey { get; set; } = new(Interop.Native.MOD_CONTROL | Interop.Native.MOD_ALT | Interop.Native.MOD_SHIFT, 0x52);      // R
+    // Short, easy defaults: a row of Ctrl+F-keys, plus Alt+P to capture a reference shot.
+    public static Hotkey DefaultPanic => new(Interop.Native.MOD_CONTROL, 0x78);   // Ctrl+F9
+    public static Hotkey DefaultFilter => new(Interop.Native.MOD_CONTROL, 0x79);  // Ctrl+F10
+    public static Hotkey DefaultCycle => new(Interop.Native.MOD_CONTROL, 0x7A);   // Ctrl+F11
+    public static Hotkey DefaultCapture => new(Interop.Native.MOD_ALT, 0x50);     // Alt+P
+
+    public Hotkey? ToggleAutoHotkey { get; set; } = DefaultFilter; // game filter on/off
+    public Hotkey? CycleHotkey { get; set; } = DefaultCycle;
+    public Hotkey? PanicHotkey { get; set; } = DefaultPanic;
+    public Hotkey? CaptureHotkey { get; set; } = DefaultCapture;
 
     public bool FirstRunCompleted { get; set; }
     public bool TrayHintShown { get; set; }
@@ -295,5 +303,17 @@ public sealed class AppSettings
         if (ToggleAutoHotkey is { IsValid: false }) ToggleAutoHotkey = null;
         if (CycleHotkey is { IsValid: false }) CycleHotkey = null;
         if (PanicHotkey is { IsValid: false }) PanicHotkey = null;
+        if (CaptureHotkey is { IsValid: false }) CaptureHotkey = null;
+
+        // v1 -> v2: replace the old 4-key default shortcuts with the short ones (custom ones are kept).
+        if (SchemaVersion < 2)
+        {
+            const uint cas = Interop.Native.MOD_CONTROL | Interop.Native.MOD_ALT | Interop.Native.MOD_SHIFT;
+            if (PanicHotkey == null || PanicHotkey.SameAs(new Hotkey(cas, 0x52))) PanicHotkey = DefaultPanic;
+            if (ToggleAutoHotkey == null || ToggleAutoHotkey.SameAs(new Hotkey(cas, 0x53)) || ToggleAutoHotkey.SameAs(new Hotkey(cas, 0x46))) ToggleAutoHotkey = DefaultFilter;
+            if (CycleHotkey == null || CycleHotkey.SameAs(new Hotkey(cas, 0x43))) CycleHotkey = DefaultCycle;
+            CaptureHotkey ??= DefaultCapture;
+            SchemaVersion = 2;
+        }
     }
 }

@@ -57,6 +57,9 @@ public sealed class SettingsStore
         WasFirstRun = loaded == null || !loaded.FirstRunCompleted;
         Settings = loaded ?? new AppSettings();
         Settings.Sanitize();
+        // Persist right away: fills in anything generated while loading (profile ids that reference
+        // images are keyed by, migrated shortcuts) so it stays stable across restarts.
+        if (loaded != null) SaveNow();
     }
 
     static AppSettings? TryRead(string path)

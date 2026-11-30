@@ -68,7 +68,7 @@ public sealed class AddGameViewModel : ObservableObject
 
     public bool IsOpen { get => _isOpen; private set { Set(ref _isOpen, value); _main.RefreshPreview(); } }
     public bool IsScanning { get => _isScanning; private set => Set(ref _isScanning, value); }
-    public string Title => _target == null ? "Add a game" : $"Add an app to “{_target.Name}”";
+    public string Title => _target == null ? "Add a game or app" : $"Add an app to “{_target.Name}”";
     public string Subtitle => _target == null
         ? "Pick what you play."
         : "Pick the app that should trigger this profile.";

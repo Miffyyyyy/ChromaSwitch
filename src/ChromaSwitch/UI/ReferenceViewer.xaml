@@ -1,0 +1,53 @@
+<Window x:Class="ChromaSwitch.UI.ReferenceViewer"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:ChromaSwitch.UI"
+        Title="ChromaSwitch preview" WindowStyle="None" ResizeMode="NoResize" Background="Black" ShowInTaskbar="False"
+        Topmost="True" WindowStartupLocation="Manual" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}"
+        UseLayoutRounding="True">
+    <Grid>
+        <Image x:Name="Shot" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+
+        <!-- "Without this profile" badge while Space is held -->
+        <Border x:Name="CompareBadge" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" CornerRadius="10" Padding="14,7"
+                Background="#E6121620" BorderBrush="{StaticResource StrokeStrongBrush}" BorderThickness="1" Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="CompareText" FontWeight="SemiBold" FontSize="13" />
+        </Border>
+
+        <!-- Slider panel -->
+        <Border x:Name="Panel" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,24,0" Width="300" CornerRadius="14" Padding="18,16"
+                Background="#EE141821" BorderBrush="{StaticResource StrokeStrongBrush}" BorderThickness="1">
+            <StackPanel>
+                <StackPanel.Resources>
+                    <Style x:Key="L" TargetType="TextBlock" BasedOn="{StaticResource Label}"><Setter Property="FontSize" Value="12.5" /></Style>
+                    <Style x:Key="V" TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource MonoFont}" /><Setter Property="FontSize" Value="12" />
+                        <Setter Property="Foreground" Value="{StaticResource Text2Brush}" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="HorizontalAlignment" Value="Right" /></Style>
+                </StackPanel.Resources>
+                <TextBlock Text="{Binding Name}" Style="{StaticResource H2}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding ColorSummary}" Style="{StaticResource Sub}" FontSize="11.5" Margin="0,2,0,12" TextTrimming="CharacterEllipsis" />
+
+                <DockPanel Margin="0,4,0,0"><TextBlock Text="{Binding Brightness, Converter={StaticResource Num}, ConverterParameter=0|%}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Brightness" Style="{StaticResource L}" /></DockPanel>
+                <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" Value="{Binding Brightness}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="50" />
+                <DockPanel Margin="0,8,0,0"><TextBlock Text="{Binding Contrast, Converter={StaticResource Num}, ConverterParameter=0|%}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Contrast" Style="{StaticResource L}" /></DockPanel>
+                <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" Value="{Binding Contrast}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="50" />
+                <DockPanel Margin="0,8,0,0"><TextBlock Text="{Binding Gamma, Converter={StaticResource Num}, ConverterParameter=0.00}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Gamma" Style="{StaticResource L}" /></DockPanel>
+                <Slider Minimum="0.3" Maximum="2.8" SmallChange="0.01" LargeChange="0.1" Value="{Binding Gamma}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="1" />
+                <DockPanel Margin="0,8,0,0"><TextBlock Text="{Binding Vibrance, Converter={StaticResource Num}, ConverterParameter=0|%}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Vibrance" Style="{StaticResource L}" /></DockPanel>
+                <Slider Style="{StaticResource SpectrumSlider}" Background="{StaticResource VibranceGradient}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" Value="{Binding Vibrance}" ui:SliderAssist.ResetValue="50" />
+                <DockPanel Margin="0,8,0,0"><TextBlock Text="{Binding Hue, Converter={StaticResource Num}, ConverterParameter=0|°}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Hue" Style="{StaticResource L}" /></DockPanel>
+                <Slider Style="{StaticResource SpectrumSlider}" Background="{StaticResource HueGradient}" Minimum="0" Maximum="359" SmallChange="1" LargeChange="10" Value="{Binding Hue}" ui:SliderAssist.ResetValue="0" />
+
+                <TextBlock Style="{StaticResource Sub}" FontSize="11" Margin="0,14,0,0" Text="Tab hides this panel. Double-click a slider to reset it." />
+            </StackPanel>
+        </Border>
+
+        <!-- Hint bar -->
+        <Border x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" CornerRadius="10" Padding="14,8"
+                Background="#E6121620" BorderBrush="{StaticResource StrokeStrongBrush}" BorderThickness="1" IsHitTestVisible="False">
+            <TextBlock FontSize="12.5" Foreground="{StaticResource Text2Brush}">
+                <Run Text="Hold" /> <Run Text="Space" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" /> <Run Text="to compare without this profile  ·" />
+                <Run Text="Esc" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" /> <Run Text="to close" />
+            </TextBlock>
+        </Border>
+    </Grid>
+</Window>

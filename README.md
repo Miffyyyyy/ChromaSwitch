@@ -23,8 +23,9 @@ Set your colors once per game and forget about it. When the game is in focus, Ch
 - **Per-monitor**: all monitors, only the game's monitor, or ones you pick
 - **Finds your games** in Steam, Epic, GOG, Ubisoft, Xbox, Battle.net, Riot and more, or from running apps
 - **Live preview** while you tune, with a tone curve and test pattern
+- **In-game reference shots**: press **Alt + P** in any game or app to save a full-resolution screenshot to its profile, then tune against it fullscreen with the real colors applied (hold Space to compare)
 - **Presets**: Competitive vivid, Shadow lift, Night ops, Cinematic, Warm, Cool…
-- **Global shortcuts** per profile, plus cycle, pause and a panic reset
+- **Global shortcuts** of up to 4 keys: per profile, game filter on/off (Ctrl + F10), cycle profiles (Ctrl + F11), panic reset (Ctrl + F9)
 - **Share codes**: copy a profile as `CS1:…` text and send it to friends
 - **Self-healing**: re-applies after sleep, resolution changes or games that reset gamma
 - **Tray app**: tiny footprint, starts with Windows, smooth fades, on-screen badge
@@ -65,7 +66,7 @@ Windows limits extreme gamma ramps by default. Open *System & GPU* → *Unlock f
 Windows ignores gamma ramps while HDR is on. Vibrance and hue still work.
 
 **The screen looks wrong!**
-Press **Ctrl + Alt + Shift + R** to reset every monitor to neutral instantly.
+Press **Ctrl + F9** to reset every monitor to neutral instantly.
 
 ## Build from source
 

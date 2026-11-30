@@ -208,7 +208,7 @@
                 <StackPanel>
                     <Image Source="pack://application:,,,/Assets/logo.png" Width="56" Height="56" HorizontalAlignment="Left" />
                     <TextBlock Text="Welcome to ChromaSwitch" Style="{StaticResource H1}" Margin="0,16,0,6" />
-                    <TextBlock Style="{StaticResource Sub}" FontSize="14" Text="Every game, its own colors. Your current look is saved as Default." />
+                    <TextBlock Style="{StaticResource Sub}" FontSize="14" Text="Every game and app, its own colors. Your current look is saved as Default." />
                     <TextBlock Text="SYSTEM CHECK" Style="{StaticResource Caption}" Margin="0,22,0,8" />
                     <ItemsControl ItemsSource="{Binding WelcomeChecks}" MaxHeight="260">
                         <ItemsControl.Template>
@@ -239,7 +239,7 @@
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding WelcomeAddGameCommand}" Padding="18,9">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Margin="0,0,8,0" Foreground="White" />
-                                <TextBlock Text="Add my first game" />
+                                <TextBlock Text="Add a game or app" />
                             </StackPanel>
                         </Button>
                     </StackPanel>

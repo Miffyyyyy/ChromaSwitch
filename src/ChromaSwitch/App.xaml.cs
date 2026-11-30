@@ -62,6 +62,19 @@ public partial class App : Application
         HotkeyBox.RecordingChanged += recording => _controller.SuspendHotkeys(recording);
 
         _vm = new MainViewModel(_controller);
+        _vm.ViewerRequested += profile =>
+        {
+            var viewer = new ReferenceViewer(_vm, profile);
+            if (_window != null)
+            {
+                // Open on the same monitor as the main window; it maximizes itself there.
+                viewer.Left = _window.Left + 40;
+                viewer.Top = _window.Top + 40;
+                viewer.Width = 800;
+                viewer.Height = 600;
+            }
+            viewer.Show();
+        };
         SessionEnding += (_, _) => { Logger.Info("Windows session ending"); _controller?.Shutdown(); };
 
         bool launchedToTray = e.Args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase) || a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));

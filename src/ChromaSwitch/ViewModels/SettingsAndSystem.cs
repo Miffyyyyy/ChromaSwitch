@@ -46,6 +46,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     public Hotkey? ToggleAutoHotkey { get => S.ToggleAutoHotkey; set { if (CheckClash(value, nameof(ToggleAutoHotkey))) { S.ToggleAutoHotkey = value; Changed(); } Raise(); } }
     public Hotkey? CycleHotkey { get => S.CycleHotkey; set { if (CheckClash(value, nameof(CycleHotkey))) { S.CycleHotkey = value; Changed(); } Raise(); } }
+    public Hotkey? CaptureHotkey { get => S.CaptureHotkey; set { if (CheckClash(value, nameof(CaptureHotkey))) { S.CaptureHotkey = value; Changed(); } Raise(); } }
     public Hotkey? PanicHotkey { get => S.PanicHotkey; set { if (CheckClash(value, nameof(PanicHotkey))) { S.PanicHotkey = value; Changed(); } Raise(); Raise(nameof(PanicShort)); } }
     public string PanicShort => S.PanicHotkey?.ToString().Replace(" + ", "+") ?? "Not set";
 
@@ -55,6 +56,7 @@ public sealed class SettingsViewModel : ObservableObject
         var others = new List<(string, Hotkey?)>
         {
             (nameof(ToggleAutoHotkey), S.ToggleAutoHotkey), (nameof(CycleHotkey), S.CycleHotkey), (nameof(PanicHotkey), S.PanicHotkey),
+            (nameof(CaptureHotkey), S.CaptureHotkey),
         };
         if (others.Any(o => o.Item1 != slot && hk.SameAs(o.Item2)) || S.Profiles.Any(p => hk.SameAs(p.Hotkey)))
         {
@@ -78,7 +80,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     public void RefreshAll() => RaiseAll(nameof(StartWithWindows), nameof(StartMinimized), nameof(CloseToTray), nameof(ShowOsd), nameof(Enforce),
         nameof(SoftwareSaturation), nameof(AutoSwitch), nameof(TransitionMs), nameof(TransitionText), nameof(OnExit),
-        nameof(ToggleAutoHotkey), nameof(CycleHotkey), nameof(PanicHotkey), nameof(HasHotkeyConflicts), nameof(HotkeyConflictText));
+        nameof(ToggleAutoHotkey), nameof(CycleHotkey), nameof(PanicHotkey), nameof(CaptureHotkey), nameof(PanicShort), nameof(HasHotkeyConflicts), nameof(HotkeyConflictText));
 
     sealed class Backup
     {

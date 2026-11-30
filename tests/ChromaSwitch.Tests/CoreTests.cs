@@ -85,6 +85,43 @@ public class GammaMathTests
     }
 }
 
+public class ShortcutMigrationTests
+{
+    [Fact]
+    public void Old_four_key_defaults_become_short_ones_but_custom_ones_stay()
+    {
+        const uint cas = Interop.Native.MOD_CONTROL | Interop.Native.MOD_ALT | Interop.Native.MOD_SHIFT;
+        var custom = new Hotkey([0x11, 0x47]); // Ctrl+G, set by the user
+        var s = new AppSettings
+        {
+            SchemaVersion = 1,
+            PanicHotkey = new Hotkey(cas, 0x52),
+            ToggleAutoHotkey = new Hotkey(cas, 0x53),
+            CycleHotkey = custom,
+            CaptureHotkey = null,
+        };
+        s.Sanitize();
+        Assert.Equal("Ctrl + F9", s.PanicHotkey!.ToString());
+        Assert.Equal("Ctrl + F10", s.ToggleAutoHotkey!.ToString());
+        Assert.True(s.CycleHotkey!.SameAs(custom));
+        Assert.Equal("Alt + P", s.CaptureHotkey!.ToString());
+        Assert.Equal(2, s.SchemaVersion);
+    }
+}
+
+public class CaptureTests
+{
+    [Fact]
+    public void Blank_frames_are_detected()
+    {
+        var black = new CapturedFrame(64, 36, 256, new byte[256 * 36], "test");
+        Assert.True(black.IsBlank);
+        var px = new byte[256 * 36];
+        for (int i = 0; i < px.Length; i += 4) { px[i] = 40; px[i + 1] = 90; px[i + 2] = 160; }
+        Assert.False(new CapturedFrame(64, 36, 256, px, "test").IsBlank);
+    }
+}
+
 public class NvcpColorTests
 {
     [Fact]

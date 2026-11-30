@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using ChromaSwitch.Core;
 using ChromaSwitch.Detection;
 using ChromaSwitch.Services;
@@ -219,6 +220,67 @@ public sealed class ProfileViewModel : ObservableObject
         _main.ShowToast(toast);
     }
 
+    // ───────────── reference screenshot ─────────────
+    BitmapSource? _reference;
+    bool _referenceLoaded, _showReference = true;
+    DateTime? _referenceTime;
+
+    string ReferenceFile => C.ReferencePath(Model.Id);
+
+    /// <summary>Editor-sized reference image, loaded on first use so the tray app stays light.</summary>
+    public BitmapSource? Reference { get { EnsureReference(); return _reference; } }
+    public bool HasReference { get { EnsureReference(); return _reference != null; } }
+    public bool ShowReference { get => _showReference && HasReference; set { _showReference = value; RaiseAll(nameof(ShowReference), nameof(ShowTestPattern)); } }
+    public bool ShowTestPattern { get => !ShowReference; set { if (value) ShowReference = false; } }
+    public string ReferenceInfo => _referenceTime is DateTime t ? $"Captured {t:d MMM, HH:mm}" : "";
+
+    void EnsureReference()
+    {
+        if (_referenceLoaded) return;
+        _referenceLoaded = true;
+        _reference = LoadImage(ReferenceFile, 960);
+        _referenceTime = _reference != null ? File.GetLastWriteTime(ReferenceFile) : null;
+    }
+
+    static BitmapSource? LoadImage(string path, int decodeWidth)
+    {
+        try
+        {
+            if (!File.Exists(path)) return null;
+            var bi = new BitmapImage();
+            bi.BeginInit();
+            bi.CacheOption = BitmapCacheOption.OnLoad; // don't keep the file locked
+            bi.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            bi.UriSource = new Uri(path);
+            if (decodeWidth > 0) bi.DecodePixelWidth = decodeWidth;
+            bi.EndInit();
+            bi.Freeze();
+            return bi;
+        }
+        catch (Exception ex) { Logger.Warn($"Couldn't load reference image: {ex.Message}"); return null; }
+    }
+
+    /// <summary>Full-resolution image for the fullscreen preview.</summary>
+    public BitmapSource? LoadFullReference() => LoadImage(ReferenceFile, 0);
+
+    public void ReloadReference()
+    {
+        _referenceLoaded = false;
+        _showReference = true;
+        RaiseAll(nameof(Reference), nameof(HasReference), nameof(ShowReference), nameof(ShowTestPattern), nameof(ReferenceInfo));
+    }
+
+    public void DeleteReference()
+    {
+        try { if (File.Exists(ReferenceFile)) File.Delete(ReferenceFile); } catch (Exception ex) { Logger.Warn("Couldn't delete reference: " + ex.Message); }
+        ReloadReference();
+    }
+
+    public ICommand CaptureReferenceCommand => _captureRef ??= new RelayCommand(() => _main.StartCapture(this));
+    public ICommand RemoveReferenceCommand => _removeRef ??= new RelayCommand(() => { DeleteReference(); _main.ShowToast("Reference removed"); });
+    public ICommand OpenViewerCommand => _openViewer ??= new RelayCommand(() => _main.OpenViewer(this));
+    ICommand? _captureRef, _removeRef, _openViewer;
+
     /// <summary>Replaces brightness/contrast/gamma for all channels, keeping vibrance and hue.</summary>
     public void ApplyChannels(ChannelValues r, ChannelValues g, ChannelValues b)
     {
@@ -338,7 +400,7 @@ public sealed class ProfileViewModel : ObservableObject
             if (value != null)
             {
                 var clash = C.Settings.Profiles.FirstOrDefault(p => p != Model && value.SameAs(p.Hotkey));
-                if (clash != null || value.SameAs(C.Settings.ToggleAutoHotkey) || value.SameAs(C.Settings.CycleHotkey) || value.SameAs(C.Settings.PanicHotkey))
+                if (clash != null || value.SameAs(C.Settings.ToggleAutoHotkey) || value.SameAs(C.Settings.CycleHotkey) || value.SameAs(C.Settings.PanicHotkey) || value.SameAs(C.Settings.CaptureHotkey))
                 {
                     _main.ShowToast($"{value} is already used{(clash != null ? $" by “{clash.Name}”" : " by a ChromaSwitch shortcut")}.");
                     Raise();

@@ -86,6 +86,11 @@
                         <ui:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding CycleHotkey}" Width="200" VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="12" Padding="8,5" />
                         <TextBlock Text="Cycle profiles" Style="{StaticResource RowText}" />
                     </DockPanel>
+                    <Border Style="{StaticResource Divider}" />
+                    <DockPanel Style="{StaticResource Row}" ToolTip="Press in a game or app to save a full-resolution screenshot as that profile's reference image.">
+                        <ui:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding CaptureHotkey}" Width="200" VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="12" Padding="8,5" />
+                        <TextBlock Text="Capture reference shot" Style="{StaticResource RowText}" />
+                    </DockPanel>
                     <TextBlock Text="{Binding HotkeyConflictText}" Style="{StaticResource Sub}" Foreground="{StaticResource WarnBrush}" Margin="0,0,0,12"
                                Visibility="{Binding HasHotkeyConflicts, Converter={StaticResource BoolVis}}" />
                 </StackPanel>

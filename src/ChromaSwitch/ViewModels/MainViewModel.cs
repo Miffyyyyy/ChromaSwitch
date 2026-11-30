@@ -82,6 +82,12 @@ public sealed class MainViewModel : ObservableObject
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastVisible = false; };
 
         controller.StatusChanged += OnStatusChanged;
+        controller.ReferenceCaptured += OnReferenceCaptured;
+        controller.CaptureArmedChanged += () =>
+        {
+            if (controller.ArmedCapture == null) _captureFor = null;
+            RaiseAll(nameof(CaptureWaiting), nameof(CaptureKeyText));
+        };
         controller.Toast += ShowToast;
         controller.Engine.StateChanged += () =>
         {
@@ -160,6 +166,11 @@ public sealed class MainViewModel : ObservableObject
 
     void UpdatePreview()
     {
+        if (_viewer != null)
+        {
+            Controller.SetPreview(_comparing ? (_viewer.IsDefault ? NeutralPreview : Settings.Default) : _viewer.Model);
+            return;
+        }
         // Preview only while you are actually adjusting the selected profile in this window.
         bool preview = _windowActive && _page == Page.Profiles && Settings.LivePreview && _selected != null
                        && ReferenceEquals(_editing, _selected) && !AddGame.IsOpen;
@@ -177,6 +188,65 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public bool IsForced => Controller.AppliedMode == SwitchMode.Manual;
+
+    // ───────────── reference capture ─────────────
+    ProfileViewModel? _captureFor;
+    public bool CaptureWaiting => _captureFor != null;
+    public string CaptureKeyText => Settings.CaptureHotkey?.ToString() ?? "the capture shortcut";
+
+    public void StartCapture(ProfileViewModel p)
+    {
+        if (Settings.CaptureHotkey == null) { ShowToast("Set a capture shortcut in Settings first."); return; }
+        _captureFor = p;
+        Controller.ArmCapture(p.Model.Id);
+        RaiseAll(nameof(CaptureWaiting), nameof(CaptureKeyText));
+    }
+
+    public ICommand CancelCaptureCommand => _cancelCapture ??= new RelayCommand(() => Controller.ArmCapture(null));
+    ICommand? _cancelCapture;
+
+    void OnReferenceCaptured(Guid id, bool armed)
+    {
+        var vm = Profiles.FirstOrDefault(p => p.Model.Id == id);
+        vm?.ReloadReference();
+        if (!armed || vm == null) return;
+        CurrentPage = Page.Profiles;
+        Selected = vm;
+        Controller.ShowWindow();
+        ShowToast($"Reference captured for “{vm.Name}”. Click it for a fullscreen preview.");
+    }
+
+    // ───────────── fullscreen preview ─────────────
+    ProfileViewModel? _viewer;
+    bool _comparing;
+    static readonly Profile NeutralPreview = new() { Name = "Neutral" };
+
+    /// <summary>Raised to open the fullscreen preview window for a profile.</summary>
+    public event Action<ProfileViewModel>? ViewerRequested;
+
+    public void OpenViewer(ProfileViewModel p)
+    {
+        if (!p.HasReference) { ShowToast("Capture a reference shot first."); return; }
+        _viewer = p;
+        _comparing = false;
+        UpdatePreview();
+        ViewerRequested?.Invoke(p);
+    }
+
+    public void CloseViewer()
+    {
+        _viewer = null;
+        _comparing = false;
+        UpdatePreview();
+    }
+
+    /// <summary>While held, the preview shows the screen without this profile (Default, or neutral for Default).</summary>
+    public void SetCompare(bool on)
+    {
+        if (_viewer == null || _comparing == on) return;
+        _comparing = on;
+        UpdatePreview();
+    }
 
     /// <summary>True when brightness/contrast/gamma go straight through NVIDIA's own controls.</summary>
     public bool NvidiaMode => Controller.Engine.AnyNvcpGamma;
@@ -354,6 +424,7 @@ public sealed class MainViewModel : ObservableObject
         int idx = Profiles.IndexOf(p);
         Settings.Profiles.Remove(p.Model);
         Profiles.Remove(p);
+        p.DeleteReference();
         Selected = Profiles.ElementAtOrDefault(Math.Max(0, idx - 1)) ?? Profiles.FirstOrDefault();
         Controller.ProfilesChanged();
         ShowToast($"Deleted “{p.Name}”");

@@ -392,6 +392,79 @@ public sealed class AppController : IDisposable
         }
     }
 
+    // ───────────────────────── reference screenshots ─────────────────────────
+
+    Guid? _armedCapture;
+    bool _capturing;
+
+    /// <summary>Profile waiting for its reference shot (set by "Capture from game/app").</summary>
+    public Guid? ArmedCapture => _armedCapture;
+    public event Action? CaptureArmedChanged;
+    /// <summary>Raised after a reference image was saved: (profile id, was it requested from the editor).</summary>
+    public event Action<Guid, bool>? ReferenceCaptured;
+
+    public string ReferencePath(Guid profileId) => Path.Combine(Store.DataDir, "references", profileId.ToString("N") + ".png");
+
+    public void ArmCapture(Guid? profileId)
+    {
+        _armedCapture = profileId;
+        CaptureArmedChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Saves a full-resolution screenshot of the focused game/app's monitor as a profile's reference:
+    /// the profile waiting for one, else the profile matching the focused app, else Default.
+    /// </summary>
+    public void CaptureReference()
+    {
+        if (_capturing) return;
+        var hwnd = Native.GetForegroundWindow();
+        var proc = ProcessInfo.FromWindow(hwnd);
+        string? gdi = DisplayManager.GdiNameForWindow(hwnd);
+        if (proc != null && proc.Pid == Environment.ProcessId)
+        {
+            OsdRequested?.Invoke("Switch to your game or app first", $"Then press {Settings.CaptureHotkey}", gdi);
+            return;
+        }
+
+        bool armed = _armedCapture != null;
+        var profile = (armed ? Settings.Profiles.FirstOrDefault(p => p.Id == _armedCapture) : null)
+                      ?? (proc != null ? FindMatch(proc, focusedOnly: false) : null)
+                      ?? Settings.Default;
+        var display = Engine.States.Select(s => s.Display).FirstOrDefault(d => string.Equals(d.GdiName, gdi, StringComparison.OrdinalIgnoreCase))
+                      ?? Engine.States.Select(s => s.Display).FirstOrDefault(d => d.IsPrimary)
+                      ?? Engine.States.FirstOrDefault()?.Display;
+        if (display == null) return;
+
+        _capturing = true;
+        var frame = ScreenCapture.Capture(display);
+        if (frame == null || frame.IsBlank)
+        {
+            _capturing = false;
+            Logger.Warn($"Reference capture failed or blank ({frame?.Method ?? "no frame"}) for {proc?.ExeName}");
+            OsdRequested?.Invoke("Couldn't capture this screen", "The app may block screenshots, or uses exclusive fullscreen. Try borderless.", display.GdiName);
+            return;
+        }
+
+        var path = ReferencePath(profile.Id);
+        var profileId = profile.Id;
+        var name = profile.Name;
+        Task.Run(() => frame.SavePng(path)).ContinueWith(t => _dispatcher.BeginInvoke(() =>
+        {
+            _capturing = false;
+            if (t.Exception != null)
+            {
+                Logger.Error("Saving reference failed", t.Exception);
+                OsdRequested?.Invoke("Couldn't save the screenshot", "Check the log for details", display.GdiName);
+                return;
+            }
+            Logger.Info($"Reference captured for '{name}' via {frame.Method} ({frame.Width}x{frame.Height})");
+            if (armed) ArmCapture(null);
+            OsdRequested?.Invoke("Reference captured", $"{name} · {frame.Width}×{frame.Height}", display.GdiName);
+            ReferenceCaptured?.Invoke(profileId, armed);
+        }));
+    }
+
     public bool UnlockGammaRange()
     {
         bool ok = GammaController.UnlockRange();
@@ -402,6 +475,7 @@ public sealed class AppController : IDisposable
     }
 
     public void RequestExit() => ExitRequested?.Invoke();
+    public void ShowWindow() => ShowWindowRequested?.Invoke();
 
     // ───────────────────────── plumbing ─────────────────────────
 
@@ -416,6 +490,7 @@ public sealed class AppController : IDisposable
         Reg(Settings.ToggleAutoHotkey, "Game filter on/off", ToggleFilter);
         Reg(Settings.CycleHotkey, "Cycle profiles", CycleProfiles);
         Reg(Settings.PanicHotkey, "Emergency reset", Panic);
+        Reg(Settings.CaptureHotkey, "Capture reference shot", CaptureReference);
         foreach (var p in Settings.Profiles.Where(p => p.Hotkey != null))
         {
             var profile = p;
