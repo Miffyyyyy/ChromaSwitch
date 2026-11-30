@@ -16,6 +16,21 @@
 
 Set your colors once per game and forget about it. When the game is in focus, ChromaSwitch fades in its profile; alt-tab away and your desktop colors come back. No more digging through the NVIDIA Control Panel every time you switch games.
 
+<p align="center">
+  <img src="docs/screenshots/profile-editor.png" width="820" alt="ChromaSwitch profile editor with per-game colors and a reference shot" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/fullscreen-preview.png" alt="Fullscreen preview of a game screenshot with live sliders" /></td>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="ChromaSwitch settings" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Tune against a real game shot, fullscreen, with the GPU applying your colors</sub></td>
+    <td align="center"><sub>Short global shortcuts, tray app, start with Windows</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Per-game profiles**: brightness, contrast and gamma (per channel, like NVCP), plus digital vibrance and hue
