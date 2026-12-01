@@ -120,6 +120,7 @@
                                 <TextBlock Text="Enabled" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" />
                             </StackPanel>
+                            <Button Content="Delete" ToolTip="Delete this profile" Foreground="{StaticResource BadBrush}" Command="{Binding DataContext.DeleteCommand, ElementName=Page}" CommandParameter="{Binding}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                             <Button x:Name="ProfileMore" Style="{StaticResource IconButton}" Content="&#xE712;" Margin="6,0,0,0" ToolTip="More actions" Click="ProfileMore_Click" />
                         </StackPanel>
                     </Grid>
@@ -168,6 +169,11 @@
                 <!-- Color card -->
                 <Border Style="{StaticResource Card}" Margin="0,14,0,0">
                     <StackPanel>
+                        <WrapPanel Margin="0,0,0,12" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                            <TextBlock Text="Colors for" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <Button Content="{Binding ColorScope}" Click="ColorScope_Click" ToolTip="Choose a desktop monitor to customize" />
+                            <Button Content="Use shared default" Margin="8,0,0,0" Click="UseShared_Click" Visibility="{Binding EditingMonitor, Converter={StaticResource BoolVis}}" />
+                        </WrapPanel>
                         <Grid Margin="0,0,0,16">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -260,7 +266,7 @@
 
                                 <TextBlock Grid.Row="5" Style="{StaticResource Icon}" Text="&#xE790;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DataContext.VibranceHint, ElementName=Page}" Style="{StaticResource Label}" TextWrapping="Wrap" />
-                                <Slider Grid.Row="5" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource VibranceGradient}"
+                                <Slider Grid.Row="5" Grid.Column="2"
                                         Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
                                         Value="{Binding Vibrance}" ui:SliderAssist.ResetValue="50"
                                         IsEnabled="{Binding DataContext.VibranceAvailable, ElementName=Page}" />
@@ -270,7 +276,7 @@
 
                                 <TextBlock Grid.Row="6" Style="{StaticResource Icon}" Text="&#xE771;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="6" Grid.Column="1" Text="Hue" Style="{StaticResource Label}" />
-                                <Slider Grid.Row="6" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource HueGradient}"
+                                <Slider Grid.Row="6" Grid.Column="2"
                                         Minimum="0" Maximum="359" SmallChange="1" LargeChange="10" VerticalAlignment="Center"
                                         Value="{Binding Hue}" ui:SliderAssist.ResetValue="0"
                                         IsEnabled="{Binding DataContext.HueAvailable, ElementName=Page}" />
@@ -320,7 +326,7 @@
                                                     <RowDefinition Height="9" />
                                                     <RowDefinition Height="26" />
                                                 </Grid.RowDefinitions>
-                                                <Rectangle Fill="{StaticResource HueGradient}" />
+                                                <UniformGrid Rows="1"><Rectangle Fill="#FF4D4D" /><Rectangle Fill="#FFD84D" /><Rectangle Fill="#4DFF6A" /><Rectangle Fill="#4DF0FF" /><Rectangle Fill="#4D6BFF" /><Rectangle Fill="#E04DFF" /></UniformGrid>
                                                 <UniformGrid Grid.Row="1" Rows="1">
                                                     <Rectangle Fill="#C0C0C0" /><Rectangle Fill="#FFFF00" /><Rectangle Fill="#00FFFF" /><Rectangle Fill="#00FF00" />
                                                     <Rectangle Fill="#FF00FF" /><Rectangle Fill="#FF0000" /><Rectangle Fill="#0000FF" />

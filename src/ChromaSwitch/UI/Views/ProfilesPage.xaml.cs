@@ -52,13 +52,28 @@ public partial class ProfilesPage : UserControl
             m.Items.Add(new Separator());
             m.Items.Add(Item("Move up (higher priority)", "", Vm.MoveUpCommand, p));
             m.Items.Add(Item("Move down", "", Vm.MoveDownCommand, p));
-            m.Items.Add(new Separator());
-            var del = Item("Delete profile", "", Vm.DeleteCommand, p);
-            del.Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("BadBrush");
-            m.Items.Add(del);
+
         }
         Open((FrameworkElement)sender, m);
     }
+
+    void ColorScope_Click(object sender, RoutedEventArgs e)
+    {
+        if (Vm?.Selected is not { IsDefault: true } p) return;
+        var menu = new ContextMenu();
+        var shared = new MenuItem { Header = "Shared default" };
+        shared.Click += (_, _) => p.EditDisplay(null);
+        menu.Items.Add(shared);
+        foreach (var monitor in p.DesktopMonitors)
+        {
+            var item = new MenuItem { Header = monitor.Label, ToolTip = monitor.Detail };
+            item.Click += (_, _) => p.EditDisplay(monitor.Id);
+            menu.Items.Add(item);
+        }
+        Open((FrameworkElement)sender, menu);
+    }
+
+    void UseShared_Click(object sender, RoutedEventArgs e) => Vm?.Selected?.UseSharedDefault();
 
     void Templates_Click(object sender, RoutedEventArgs e)
     {

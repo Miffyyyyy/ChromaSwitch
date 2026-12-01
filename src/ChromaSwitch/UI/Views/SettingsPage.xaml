@@ -121,8 +121,10 @@
 
             <TextBlock Text="DATA" Style="{StaticResource Caption}" Margin="4,22,0,8" />
             <WrapPanel ToolTip="{Binding DataDir}">
-                <Button Command="{Binding ExportAllCommand}" Margin="0,0,8,8" Content="Export" />
-                <Button Command="{Binding ImportAllCommand}" Margin="0,0,8,8" Content="Import" />
+                <Button Command="{Binding BackupCommand}" Margin="0,0,8,8" Content="Back up everything" />
+                <Button Command="{Binding RestoreCommand}" Margin="0,0,8,8" Content="Restore backup" />
+                <Button Command="{Binding ExportAllCommand}" Margin="0,0,8,8" Content="Export profiles" />
+                <Button Command="{Binding ImportAllCommand}" Margin="0,0,8,8" Content="Import profiles" />
                 <Button Command="{Binding OpenDataCommand}" Margin="0,0,8,8" Content="Open folder" />
                 <Button Command="{Binding ResetAppCommand}" Style="{StaticResource DangerButton}" Margin="0,0,8,8" Content="Reset everything" />
             </WrapPanel>

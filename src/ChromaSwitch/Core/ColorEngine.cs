@@ -333,14 +333,14 @@ public sealed class ColorEngine : IDisposable
     /// writes the given look straight to every monitor without timers or the dispatcher.
     /// Monitors in <paramref name="own"/> (borrowed by a game/app profile) get their own colors back instead.
     /// </summary>
-    public void EmergencyRestore(ColorSettings fallback, IReadOnlyDictionary<string, ColorSettings>? own = null)
+    public void EmergencyRestore(Func<DisplayInfo, ColorSettings> fallback, IReadOnlyDictionary<string, ColorSettings>? own = null)
     {
         foreach (var st in _states.Values.ToList())
         {
             try
             {
                 if (!Controlled(st)) continue;
-                var look = own != null && own.TryGetValue(st.Display.GdiName, out var o) ? o : fallback;
+                var look = own != null && own.TryGetValue(st.Display.GdiName, out var o) ? o : fallback(st.Display);
                 if (st.NvcpGamma) Nvcp?.Apply(st.Display.GdiName, look);
                 else if (!st.Display.IsHdr) GammaController.Apply(st.Display.GdiName, GammaMath.BuildRamp(look), out _, out _);
                 if (st.NativeVibrance) st.Vendor?.SetVibrance(st.Display.GdiName, look.Vibrance);

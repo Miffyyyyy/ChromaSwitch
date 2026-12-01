@@ -236,7 +236,7 @@ public sealed class AppController : IDisposable
             {
                 // Handed back: borrowed monitors get exactly what they had; ones the Default profile let go of keep its look.
                 if (_controlled.Remove(d.GdiName))
-                    Engine.Release(d.GdiName, _borrowed.Remove(d.GdiName, out var own) ? own : def.Color);
+                    Engine.Release(d.GdiName, _borrowed.Remove(d.GdiName, out var own) ? own : def.ColorFor(d.Id));
                 continue;
             }
             if (byDefault) _borrowed.Remove(d.GdiName);
@@ -249,10 +249,7 @@ public sealed class AppController : IDisposable
             }
             _controlled.Add(d.GdiName);
 
-            ColorSettings look = PanicActive ? ColorSettings.Neutral : def.Color;
-            if (byActive) look = active!.Color;
-            else if (active is { IsDefault: true }) look = active.Color;
-            targets[d.GdiName] = look;
+            targets[d.GdiName] = DesktopOrGameColor(def, active, d, activeGdi, PanicActive);
         }
         foreach (var gone in _controlled.Where(g => !Engine.States.Any(s => string.Equals(s.Display.GdiName, g, StringComparison.OrdinalIgnoreCase))).ToList())
         {
@@ -309,6 +306,13 @@ public sealed class AppController : IDisposable
     public IReadOnlyDictionary<string, ColorSettings> BorrowedLooks
     {
         get { try { return _borrowed.ToDictionary(k => k.Key, k => k.Value.Clone(), StringComparer.OrdinalIgnoreCase); } catch { return new Dictionary<string, ColorSettings>(); } }
+    }
+
+    internal static ColorSettings DesktopOrGameColor(Profile desktop, Profile? active, DisplayInfo display, string? gameDisplay, bool reset)
+    {
+        if (reset) return ColorSettings.Neutral;
+        if (active is { IsDefault: false } && Targets(active, display, gameDisplay)) return active.Color;
+        return desktop.ColorFor(display.Id);
     }
 
     static bool Targets(Profile p, DisplayInfo d, string? gameGdi) => p.Target switch
@@ -670,8 +674,8 @@ public sealed class AppController : IDisposable
             // Borrowed monitors get their own colors back; the rest get the exit look.
             foreach (var (gdi, own) in _borrowed.ToList()) { Engine.Release(gdi, own); _controlled.Remove(gdi); }
             _borrowed.Clear();
-            var look = Settings.OnExit == ExitBehavior.ResetNeutral ? ColorSettings.Neutral : Settings.Default.Color;
-            var targets = Engine.States.ToDictionary(s => s.Display.GdiName, _ => look, StringComparer.OrdinalIgnoreCase);
+            var targets = Engine.States.ToDictionary(s => s.Display.GdiName,
+                s => Settings.OnExit == ExitBehavior.ResetNeutral ? ColorSettings.Neutral : Settings.Default.ColorFor(s.Display.Id), StringComparer.OrdinalIgnoreCase);
             Engine.SetTargets(targets, animate: false, force: true);
             Logger.Info($"Exit: applied {(Settings.OnExit == ExitBehavior.ResetNeutral ? "neutral" : "Default")} colors");
         }

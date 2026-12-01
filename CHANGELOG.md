@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Set separate desktop colors for each controlled monitor under Default → Colors for.
+- Back up and restore profiles, shortcuts, settings and reference screenshots together from Settings.
+- Delete a game profile directly from its header. The interface now uses solid colors.
+
 ## 1.1.0
 
 - Monitors per profile, at the top of each profile: Default uses the main monitor; game/apps follow their window by default (move it to another monitor and the colors move within about a second), or use Main, All or Pick. Monitors no profile uses are left alone for you to adjust yourself, and get their own colors back after a game/app used them

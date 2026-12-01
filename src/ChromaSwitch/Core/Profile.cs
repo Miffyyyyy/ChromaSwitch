@@ -201,6 +201,8 @@ public sealed class Profile
     public MonitorTarget Target { get; set; } = MonitorTarget.GameMonitor; // game/apps follow their window; Default is set to Main
     public List<string> MonitorIds { get; set; } = [];
     public ColorSettings Color { get; set; } = new();
+    public Dictionary<string, ColorSettings> MonitorColors { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public ColorSettings ColorFor(string id) => MonitorColors.GetValueOrDefault(id) ?? Color;
     public Hotkey? Hotkey { get; set; }
     /// <summary>Executable used for the profile's icon.</summary>
     public string? IconPath { get; set; }
@@ -216,6 +218,7 @@ public sealed class Profile
             Name = Name, IsDefault = IsDefault, Enabled = Enabled,
             Rules = Rules.Select(r => new MatchRule(r.Kind, r.Value)).ToList(),
             Activation = Activation, Target = Target, MonitorIds = [.. MonitorIds],
+            MonitorColors = MonitorColors.ToDictionary(x => x.Key, x => x.Value.Clone(), StringComparer.OrdinalIgnoreCase),
             Color = Color.Clone(), Hotkey = Hotkey?.Clone(),
             IconPath = IconPath, Source = Source, CreatedUtc = newId ? DateTime.UtcNow : CreatedUtc,
         };
@@ -231,6 +234,15 @@ public sealed class Profile
         MonitorIds ??= [];
         Color ??= new();
         Color.Sanitize();
+        MonitorColors ??= new();
+        var colors = new Dictionary<string, ColorSettings>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, look) in MonitorColors)
+        {
+            if (string.IsNullOrWhiteSpace(id) || look == null) continue;
+            look.Sanitize();
+            colors[id] = look;
+        }
+        MonitorColors = colors;
         if (Hotkey is { IsValid: false }) Hotkey = null;
         if (!Enum.IsDefined(Activation)) Activation = ActivationMode.Focused;
         if (!Enum.IsDefined(Target)) Target = MonitorTarget.All;

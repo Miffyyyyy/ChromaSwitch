@@ -13,8 +13,8 @@
 
     <Grid x:Name="Root">
         <!-- ambient glows -->
-        <Rectangle Fill="{StaticResource WindowGlow}" IsHitTestVisible="False" />
-        <Rectangle Fill="{StaticResource WindowGlow2}" IsHitTestVisible="False" />
+
+
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -90,7 +90,7 @@
                             </Ellipse.Fill>
                         </Ellipse>
                         <TextBlock Text="made with ♥ by " FontSize="11" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center" />
-                        <TextBlock Text="aizy_lazy" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentGradientH}" VerticalAlignment="Center" />
+                        <TextBlock Text="aizy_lazy" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button DockPanel.Dock="Bottom" Command="{Binding StarCommand}" Margin="0,0,0,10" Padding="12,8" HorizontalContentAlignment="Center"
                             ToolTip="github.com/Miffyyyyy/ChromaSwitch">
