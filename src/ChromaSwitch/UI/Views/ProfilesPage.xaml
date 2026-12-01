@@ -169,8 +169,8 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <DockPanel Margin="0,6,0,0" LastChildFill="False">
-                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ManageMonitor}" VerticalAlignment="Center" ToolTip="Apply desktop colors to this display" />
-                                    <TextBlock Text="Apply desktop colors" Foreground="{StaticResource TextBrush}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ManageMonitor}" VerticalAlignment="Center" ToolTip="Enable saved desktop colors. Turning this off resets the display to neutral." />
+                                    <TextBlock Text="Enable color control" Foreground="{StaticResource TextBrush}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" />
                                 </DockPanel>
                             </StackPanel>
                             <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}">

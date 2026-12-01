@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Enable color control now returns the desktop monitor to neutral when disabled and preserves its saved adjustments.
+
 ## 1.2.2
 
 - Refined the Default monitor selector with named display cards, clear selection borders and a styled desktop-color toggle.

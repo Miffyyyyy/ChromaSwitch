@@ -236,7 +236,7 @@ public sealed class AppController : IDisposable
             {
                 // Handed back: borrowed monitors get exactly what they had; ones the Default profile let go of keep its look.
                 if (_controlled.Remove(d.GdiName))
-                    Engine.Release(d.GdiName, _borrowed.Remove(d.GdiName, out var own) ? own : def.ColorFor(d.Id));
+                    Engine.Release(d.GdiName, _borrowed.Remove(d.GdiName, out var own) ? own : ReleasedDesktopColor(def, d.Id));
                 continue;
             }
             if (byDefault) _borrowed.Remove(d.GdiName);
@@ -311,6 +311,10 @@ public sealed class AppController : IDisposable
     {
         get { try { return _borrowed.ToDictionary(k => k.Key, k => k.Value.Clone(), StringComparer.OrdinalIgnoreCase); } catch { return new Dictionary<string, ColorSettings>(); } }
     }
+
+    internal static ColorSettings ReleasedDesktopColor(Profile desktop, string displayId) =>
+        desktop.DesktopManagement.TryGetValue(displayId, out var enabled) && !enabled
+            ? ColorSettings.Neutral : desktop.ColorFor(displayId);
 
     internal static ColorSettings DesktopOrGameColor(Profile desktop, Profile? active, DisplayInfo display, string? gameDisplay, bool reset)
     {

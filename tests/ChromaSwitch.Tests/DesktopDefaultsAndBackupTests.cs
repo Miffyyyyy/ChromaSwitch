@@ -25,6 +25,18 @@ public class DesktopDefaultsAndBackupTests
     }
 
     [Fact]
+    public void Disabling_desktop_control_releases_neutral_and_preserves_saved_colors()
+    {
+        var desktop = new Profile { IsDefault = true };
+        desktop.MonitorColors["panel"] = new ColorSettings { Hue = 35 };
+        desktop.DesktopManagement["panel"] = false;
+        Assert.True(AppController.ReleasedDesktopColor(desktop, "panel").IsNeutral);
+        Assert.Equal(35, desktop.ColorFor("panel").Hue);
+        desktop.DesktopManagement["panel"] = true;
+        Assert.Same(desktop.ColorFor("panel"), AppController.ReleasedDesktopColor(desktop, "panel"));
+    }
+
+    [Fact]
     public void Moving_a_game_restores_each_desktop_look()
     {
         var desktop = new Profile { IsDefault = true };
