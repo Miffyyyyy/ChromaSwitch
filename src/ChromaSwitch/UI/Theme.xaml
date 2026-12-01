@@ -45,6 +45,36 @@
     <SolidColorBrush x:Key="GreenChannelBrush" Color="#4ADE80" />
     <SolidColorBrush x:Key="BlueChannelBrush" Color="#60A5FA" />
 
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7C5CFF" Offset="0" />
+        <GradientStop Color="#22D3EE" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGradientH" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#7C5CFF" Offset="0" />
+        <GradientStop Color="#22D3EE" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HueGradient" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#FF4D4D" Offset="0" />
+        <GradientStop Color="#FFD84D" Offset="0.17" />
+        <GradientStop Color="#4DFF6A" Offset="0.33" />
+        <GradientStop Color="#4DF0FF" Offset="0.5" />
+        <GradientStop Color="#4D6BFF" Offset="0.67" />
+        <GradientStop Color="#E04DFF" Offset="0.83" />
+        <GradientStop Color="#FF4D4D" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="VibranceGradient" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#7A7F8C" Offset="0" />
+        <GradientStop Color="#B06AFF" Offset="0.6" />
+        <GradientStop Color="#FF4FD8" Offset="1" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="WindowGlow" Center="0.15,0" GradientOrigin="0.15,0" RadiusX="0.9" RadiusY="0.7">
+        <GradientStop Color="#1F7C5CFF" Offset="0" />
+        <GradientStop Color="#007C5CFF" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="WindowGlow2" Center="1,1" GradientOrigin="1,1" RadiusX="0.7" RadiusY="0.6">
+        <GradientStop Color="#1422D3EE" Offset="0" />
+        <GradientStop Color="#0022D3EE" Offset="1" />
+    </RadialGradientBrush>
 
     <!-- ═════════════ Typography ═════════════ -->
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>

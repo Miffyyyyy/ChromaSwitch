@@ -33,9 +33,9 @@
                 <DockPanel Margin="0,8,0,0"><TextBlock Text="{Binding Gamma, Converter={StaticResource Num}, ConverterParameter=0.00}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Gamma" Style="{StaticResource L}" /></DockPanel>
                 <Slider Minimum="0.3" Maximum="2.8" SmallChange="0.01" LargeChange="0.1" Value="{Binding Gamma}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="1" />
                 <DockPanel Margin="0,8,0,0"><TextBlock Text="{Binding Vibrance, Converter={StaticResource Num}, ConverterParameter=0|%}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Vibrance" Style="{StaticResource L}" /></DockPanel>
-                <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" Value="{Binding Vibrance}" ui:SliderAssist.ResetValue="50" />
+                <Slider Style="{StaticResource SpectrumSlider}" Background="{StaticResource VibranceGradient}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" Value="{Binding Vibrance}" ui:SliderAssist.ResetValue="50" />
                 <DockPanel Margin="0,8,0,0"><TextBlock Text="{Binding Hue, Converter={StaticResource Num}, ConverterParameter=0|°}" Style="{StaticResource V}" DockPanel.Dock="Right" /><TextBlock Text="Hue" Style="{StaticResource L}" /></DockPanel>
-                <Slider Minimum="0" Maximum="359" SmallChange="1" LargeChange="10" Value="{Binding Hue}" ui:SliderAssist.ResetValue="0" />
+                <Slider Style="{StaticResource SpectrumSlider}" Background="{StaticResource HueGradient}" Minimum="0" Maximum="359" SmallChange="1" LargeChange="10" Value="{Binding Hue}" ui:SliderAssist.ResetValue="0" />
 
                 <TextBlock Style="{StaticResource Sub}" FontSize="11" Margin="0,14,0,0" Text="Tab hides this panel. Double-click a slider to reset it." />
             </StackPanel>

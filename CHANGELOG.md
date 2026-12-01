@@ -1,23 +1,5 @@
 # Changelog
 
-## 1.2.3
-
-- Enable color control now returns the desktop monitor to neutral when disabled and preserves its saved adjustments.
-
-## 1.2.2
-
-- Refined the Default monitor selector with named display cards, clear selection borders and a styled desktop-color toggle.
-
-## 1.2.1
-
-- Select a monitor by name on the Default profile to edit its own colors. The main display appears first. Manage each display directly from its tab.
-
-## 1.2.0
-
-- Set separate desktop colors for each controlled monitor under Default → Colors for.
-- Back up and restore profiles, shortcuts, settings and reference screenshots together from Settings.
-- Delete a game profile directly from its header. The interface now uses solid colors.
-
 ## 1.1.0
 
 - Monitors per profile, at the top of each profile: Default uses the main monitor; game/apps follow their window by default (move it to another monitor and the colors move within about a second), or use Main, All or Pick. Monitors no profile uses are left alone for you to adjust yourself, and get their own colors back after a game/app used them

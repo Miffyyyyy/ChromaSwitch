@@ -189,7 +189,7 @@ public sealed class CurveView : FrameworkElement
     static readonly Pen RedPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0x5C, 0x7A)), 2));
     static readonly Pen GreenPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80)), 2));
     static readonly Pen BluePen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA)), 2));
-    static readonly Pen WhitePen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x9B, 0x8B, 0xFF)), 2.25));
+    static readonly Pen WhitePen = Freeze(new Pen(new LinearGradientBrush(Color.FromRgb(0x9B, 0x8B, 0xFF), Color.FromRgb(0x22, 0xD3, 0xEE), 0), 2.25));
 
     static Pen Freeze(Pen p) { p.Freeze(); return p; }
 

@@ -120,7 +120,6 @@
                                 <TextBlock Text="Enabled" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" />
                             </StackPanel>
-                            <Button Content="Delete" ToolTip="Delete this profile" Foreground="{StaticResource BadBrush}" Command="{Binding DataContext.DeleteCommand, ElementName=Page}" CommandParameter="{Binding}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                             <Button x:Name="ProfileMore" Style="{StaticResource IconButton}" Content="&#xE712;" Margin="6,0,0,0" ToolTip="More actions" Click="ProfileMore_Click" />
                         </StackPanel>
                     </Grid>
@@ -128,52 +127,11 @@
                     <StackPanel Margin="0,16,0,0" Visibility="{Binding ShowMonitorRow, Converter={StaticResource BoolVis}}">
                         <Border Height="1" Background="{StaticResource StrokeBrush}" Margin="0,0,0,14" />
                         <DockPanel>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}" ToolTip="{Binding MonitorRowTip}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="{Binding MonitorRowTip}">
                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="14" Foreground="{StaticResource Text2Brush}" Margin="0,0,8,0" />
                                 <TextBlock Text="Monitor" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </StackPanel>
-                            <Grid>
-                            <StackPanel Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
-                                <ItemsControl ItemsSource="{Binding Monitors}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <RadioButton IsChecked="{Binding IsEditing, Mode=OneWay}" Click="MonitorTab_Click"
-                                                         ToolTip="{Binding Detail}" Margin="0,0,10,8" Cursor="Hand">
-                                                <RadioButton.Template>
-                                                    <ControlTemplate TargetType="RadioButton">
-                                                        <Border x:Name="Tile" Background="{StaticResource Bg1Brush}" BorderBrush="{StaticResource StrokeBrush}"
-                                                                BorderThickness="1" CornerRadius="10" Padding="14,12" MinWidth="190">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                                                <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="23"
-                                                                           Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                                                <StackPanel Grid.Column="1">
-                                                                    <TextBlock Text="{Binding Display.Label}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
-                                                                    <TextBlock Text="{Binding DisplayCaption}" FontSize="11" Foreground="{StaticResource Text2Brush}" Margin="0,4,0,0" />
-                                                                </StackPanel>
-                                                            </Grid>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="{StaticResource Surface2Brush}" /></Trigger>
-                                                            <Trigger Property="IsChecked" Value="True">
-                                                                <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                                                <Setter TargetName="Tile" Property="Background" Value="{StaticResource Surface3Brush}" />
-                                                            </Trigger>
-                                                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource TextBrush}" /></Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </RadioButton.Template>
-                                            </RadioButton>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <DockPanel Margin="0,6,0,0" LastChildFill="False">
-                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ManageMonitor}" VerticalAlignment="Center" ToolTip="Enable saved desktop colors. Turning this off resets the display to neutral." />
-                                    <TextBlock Text="Enable color control" Foreground="{StaticResource TextBrush}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" />
-                                </DockPanel>
-                            </StackPanel>
-                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
+                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource Segment}" Content="Main" GroupName="Mon"
                                                  ToolTip="Only your main monitor"
@@ -190,7 +148,6 @@
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Selected}" />
                                 </StackPanel>
                             </Border>
-                            </Grid>
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Monitors}" Margin="0,12,0,0" Visibility="{Binding ShowMonitorPicker, Converter={StaticResource BoolVis}}">
                             <ItemsControl.ItemsPanel>
@@ -209,7 +166,7 @@
                 </Border>
 
                 <!-- Color card -->
-                <Border IsEnabled="{Binding ManageMonitor}" Style="{StaticResource Card}" Margin="0,14,0,0">
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
                     <StackPanel>
                         <Grid Margin="0,0,0,16">
                             <Grid.RowDefinitions>
@@ -303,7 +260,7 @@
 
                                 <TextBlock Grid.Row="5" Style="{StaticResource Icon}" Text="&#xE790;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DataContext.VibranceHint, ElementName=Page}" Style="{StaticResource Label}" TextWrapping="Wrap" />
-                                <Slider Grid.Row="5" Grid.Column="2"
+                                <Slider Grid.Row="5" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource VibranceGradient}"
                                         Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
                                         Value="{Binding Vibrance}" ui:SliderAssist.ResetValue="50"
                                         IsEnabled="{Binding DataContext.VibranceAvailable, ElementName=Page}" />
@@ -313,7 +270,7 @@
 
                                 <TextBlock Grid.Row="6" Style="{StaticResource Icon}" Text="&#xE771;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="6" Grid.Column="1" Text="Hue" Style="{StaticResource Label}" />
-                                <Slider Grid.Row="6" Grid.Column="2"
+                                <Slider Grid.Row="6" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource HueGradient}"
                                         Minimum="0" Maximum="359" SmallChange="1" LargeChange="10" VerticalAlignment="Center"
                                         Value="{Binding Hue}" ui:SliderAssist.ResetValue="0"
                                         IsEnabled="{Binding DataContext.HueAvailable, ElementName=Page}" />
@@ -363,7 +320,7 @@
                                                     <RowDefinition Height="9" />
                                                     <RowDefinition Height="26" />
                                                 </Grid.RowDefinitions>
-                                                <UniformGrid Rows="1"><Rectangle Fill="#FF4D4D" /><Rectangle Fill="#FFD84D" /><Rectangle Fill="#4DFF6A" /><Rectangle Fill="#4DF0FF" /><Rectangle Fill="#4D6BFF" /><Rectangle Fill="#E04DFF" /></UniformGrid>
+                                                <Rectangle Fill="{StaticResource HueGradient}" />
                                                 <UniformGrid Grid.Row="1" Rows="1">
                                                     <Rectangle Fill="#C0C0C0" /><Rectangle Fill="#FFFF00" /><Rectangle Fill="#00FFFF" /><Rectangle Fill="#00FF00" />
                                                     <Rectangle Fill="#FF00FF" /><Rectangle Fill="#FF0000" /><Rectangle Fill="#0000FF" />

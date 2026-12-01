@@ -208,7 +208,7 @@ public sealed class AddGameViewModel : ObservableObject
             Name = item.InstallDir != null ? item.Title : FriendlyName(item.ExePath, item.Title),
             IconPath = item.ExePath,
             Source = item.Source is "Running" or "Fullscreen" or "Browse" or "Recently played" ? null : item.Source,
-            Color = _main.Controller.MainDesktopColor.Clone(),
+            Color = _main.Settings.Default.Color.Clone(),
         };
         if (item.InstallDir != null && RuleSafety.IsReasonableFolder(item.InstallDir)) profile.Rules.Add(new MatchRule(RuleKind.Folder, MatchRule.NormalizeFolder(item.InstallDir)));
         if (item.ExeName != null) profile.Rules.Add(new MatchRule(RuleKind.ExeName, MatchRule.NormalizeExe(item.ExeName)));

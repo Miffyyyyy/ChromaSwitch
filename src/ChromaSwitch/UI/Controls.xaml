@@ -55,7 +55,7 @@
     </Style>
     <Style TargetType="Button" BasedOn="{StaticResource BaseButton}" />
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Background" Value="{StaticResource AccentGradient}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -155,7 +155,7 @@
                         <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,10">
                             <ContentPresenter />
                         </Border>
-                        <Border x:Name="Bar" Width="3" Height="18" CornerRadius="2" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}" Opacity="0" />
+                        <Border x:Name="Bar" Width="3" Height="18" CornerRadius="2" HorizontalAlignment="Left" Background="{StaticResource AccentGradient}" Opacity="0" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -248,7 +248,7 @@
                 <ControlTemplate TargetType="CheckBox">
                     <Grid Width="42" Height="24" Background="Transparent">
                         <Border x:Name="Track" CornerRadius="12" Background="{StaticResource Surface3Brush}" BorderBrush="{StaticResource StrokeStrongBrush}" BorderThickness="1" />
-                        <Border x:Name="TrackOn" CornerRadius="12" Background="{StaticResource AccentBrush}" Opacity="0" />
+                        <Border x:Name="TrackOn" CornerRadius="12" Background="{StaticResource AccentGradient}" Opacity="0" />
                         <Ellipse x:Name="Knob" Width="16" Height="16" Fill="{StaticResource Text2Brush}" HorizontalAlignment="Left" Margin="4,0,0,0">
                             <Ellipse.RenderTransform>
                                 <TranslateTransform x:Name="KnobX" X="0" />
@@ -340,7 +340,7 @@
     </Style>
     <Style TargetType="Slider">
         <Setter Property="IsMoveToPointEnabled" Value="True" />
-        <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource AccentGradientH}" />
         <Setter Property="Background" Value="{StaticResource Surface3Brush}" />
         <Setter Property="MinHeight" Value="26" />
         <Setter Property="Cursor" Value="Hand" />
@@ -368,6 +368,34 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter Property="Background" Value="{StaticResource StrokeStrongBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Slider whose whole track shows a gradient (hue / vibrance) -->
+    <Style x:Key="SpectrumSlider" TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Background="Transparent">
+                        <Border Height="6" CornerRadius="3" Background="{TemplateBinding Background}" VerticalAlignment="Center" Margin="2,0" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderEmpty}" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderEmpty}" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource SliderThumb}" />
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.35" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -574,7 +602,7 @@
                         <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12" Padding="10">
                             <ContentPresenter />
                         </Border>
-                        <Border x:Name="Bar" Width="3" Height="22" CornerRadius="2" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}" Opacity="0" Margin="0,0,0,0" />
+                        <Border x:Name="Bar" Width="3" Height="22" CornerRadius="2" HorizontalAlignment="Left" Background="{StaticResource AccentGradient}" Opacity="0" Margin="0,0,0,0" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
