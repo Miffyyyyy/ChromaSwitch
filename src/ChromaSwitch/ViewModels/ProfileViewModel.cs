@@ -17,10 +17,16 @@ public sealed class MonitorChoice : ObservableObject
     public string Id { get; }
     public string Label { get; }
     public string Detail { get; }
+    public DisplayInfo Display { get; }
+    public string TabLabel => Display.IsPrimary ? $"Main · {Label}" : Label;
+    public bool IsEditing => _owner.SelectedDisplayId == Id;
+    public void Select() => _owner.SelectDisplay(Id);
+    public void RefreshTab() => Raise(nameof(IsEditing));
 
     public MonitorChoice(ProfileViewModel owner, DisplayInfo d, bool selected)
     {
         _owner = owner;
+        Display = d;
         Id = d.Id;
         Label = $"{d.DisplayNumber}  {d.Label}";
         Detail = d.AdapterName + (d.IsPrimary ? " · Primary" : "") + (d.IsHdr ? " · HDR" : "");
@@ -69,7 +75,7 @@ public sealed class ProfileViewModel : ObservableObject
         AddRunningCommand = new RelayCommand(() => _main.AddGame.Open(this));
         ApplyTemplateCommand = new RelayCommand(p => { if (p is ColorTemplate t) ApplyColor(t.Create(), $"Applied “{t.Name}”"); });
         ResetColorCommand = new RelayCommand(() => ApplyColor(ColorSettings.Neutral, "Reset to driver defaults"));
-        CopyDefaultCommand = new RelayCommand(() => ApplyColor(C.Settings.Default.Color.Clone(), "Copied colors from Default"), () => !IsDefault);
+        CopyDefaultCommand = new RelayCommand(() => ApplyColor(C.MainDesktopColor.Clone(), "Copied colors from Default"), () => !IsDefault);
         RevertCommand = new RelayCommand(() => ApplyColor(_snapshot.Clone(), "Reverted unsaved look"), () => !Color.SameAs(_snapshot));
         ClearHotkeyCommand = new RelayCommand(() => Hotkey = null);
     }
@@ -127,7 +133,7 @@ public sealed class ProfileViewModel : ObservableObject
     {
         get
         {
-            if (IsDefault) return C.Engine.States.Count < 2 ? "Desktop & everything else" : $"Desktop · {MonitorShort}";
+            if (IsDefault) return "Desktop colors";
             if (!Model.Enabled) return "Disabled";
             if (Model.Rules.Count == 0) return "No apps assigned yet";
             var first = Model.Rules.FirstOrDefault(r => r.Kind == RuleKind.ExeName)?.Value ?? Path.GetFileName(Model.Rules[0].Value);
@@ -143,33 +149,32 @@ public sealed class ProfileViewModel : ObservableObject
     // ───────────── color editing ─────────────
     string? _editDisplay;
     public ColorSettings Color => _editDisplay == null ? Model.Color : Model.ColorFor(_editDisplay);
-    public string ColorScope => Monitors.FirstOrDefault(m => m.Id == _editDisplay)?.Label ?? "Shared default";
-    public bool EditingMonitor => _editDisplay != null;
-    public IEnumerable<MonitorChoice> DesktopMonitors => Monitors.Where(m => C.Engine.States.Any(s => s.Display.Id == m.Id && C.CoveredByDefault(s.Display)));
-
-    public void EditDisplay(string? id)
+    internal string? SelectedDisplayId => _editDisplay;
+    public bool ManageMonitor
     {
-        if (id != null) Model.MonitorColors.TryAdd(id, Model.Color.Clone());
+        get => !IsDefault || Monitors.FirstOrDefault(m => m.Id == _editDisplay) is { } monitor && C.CoveredByDefault(monitor.Display);
+        set
+        {
+            if (!IsDefault || _editDisplay == null || value == ManageMonitor) return;
+            Model.DesktopManagement[_editDisplay] = value;
+            C.ProfileEdited(Model, structural: true);
+            Raise(nameof(ManageMonitor));
+        }
+    }
+
+    internal void SelectDisplay(string? id)
+    {
+        if (!IsDefault) return;
         _editDisplay = id;
+        if (id != null) Model.MonitorColors.TryAdd(id, Model.Color.Clone());
         TakeSnapshot();
         _version++;
         RaiseColor();
-        RaiseAll(nameof(ColorScope), nameof(EditingMonitor));
-        C.Store.Save();
+        Raise(nameof(Color));
+        Raise(nameof(ManageMonitor));
+        foreach (var monitor in Monitors) monitor.RefreshTab();
     }
 
-    public void UseSharedDefault()
-    {
-        if (_editDisplay == null) return;
-        Model.MonitorColors.Remove(_editDisplay);
-        EditDisplay(null);
-        C.ProfileEdited(Model, structural: false);
-    }
-
-    void RefreshColorScope()
-    {
-        if (_editDisplay != null && !DesktopMonitors.Any(m => m.Id == _editDisplay)) EditDisplay(null);
-    }
     public int ColorVersion => _version;
     public string ColorSummary => Color.Describe();
 
@@ -344,16 +349,15 @@ public sealed class ProfileViewModel : ObservableObject
                 if (primary != null) Model.MonitorIds.Add(primary);
                 RebuildMonitors(force: true);
             }
-            RefreshColorScope();
-        RaiseAll(nameof(Target), nameof(ShowMonitorPicker), nameof(Subtitle));
+            RaiseAll(nameof(Target), nameof(ShowMonitorPicker), nameof(Subtitle));
             C.ProfileEdited(Model, structural: true);
             if (IsDefault) C.Evaluate(animate: true); // hand monitors over / take them back
         }
     }
 
-    public bool ShowMonitorPicker => Model.Target == MonitorTarget.Selected;
+    public bool ShowMonitorPicker => !IsDefault && Model.Target == MonitorTarget.Selected;
     /// <summary>Which monitors this profile colors, at the top of the editor (only with 2+ monitors).</summary>
-    public bool ShowMonitorRow => C.Engine.States.Count > 1;
+    public bool ShowMonitorRow => IsDefault || C.Engine.States.Count > 1;
     public string MonitorRowTip => IsDefault
         ? "Monitors your Default colors go on. Others are left alone so you can set them yourself (e.g. NVIDIA Control Panel)."
         : "Monitors this game/app colors while it's on. A monitor the Default profile doesn't use gets its own colors back after.";
@@ -371,12 +375,12 @@ public sealed class ProfileViewModel : ObservableObject
 
     public void RebuildMonitors(bool force = false)
     {
-        var ids = PickableMonitors.Select(s => s.Display.Id).ToList();
-        if (!force && ids.SequenceEqual(Monitors.Select(m => m.Id))) return;
+        var displays = PickableMonitors.Select(s => s.Display).OrderByDescending(d => d.IsPrimary).ThenBy(d => d.DisplayNumber).ToList();
+        if (!force && displays.Select(d => (d.Id, d.Label, d.IsPrimary, d.GdiName, d.IsHdr, d.AdapterName)).SequenceEqual(Monitors.Select(m => (m.Id, m.Display.Label, m.Display.IsPrimary, m.Display.GdiName, m.Display.IsHdr, m.Display.AdapterName)))) return;
         Monitors.Clear();
-        foreach (var st in PickableMonitors)
-            Monitors.Add(new MonitorChoice(this, st.Display, Model.MonitorIds.Contains(st.Display.Id, StringComparer.OrdinalIgnoreCase)));
-        RefreshColorScope();
+        foreach (var display in displays)
+            Monitors.Add(new MonitorChoice(this, display, Model.MonitorIds.Contains(display.Id, StringComparer.OrdinalIgnoreCase)));
+        SelectDisplay(Monitors.FirstOrDefault(m => m.Id == _editDisplay)?.Id ?? Monitors.FirstOrDefault()?.Id);
         RaiseAll(nameof(MultipleMonitors), nameof(ShowMonitorRow), nameof(ShowMonitorPicker), nameof(Subtitle));
     }
 
@@ -386,7 +390,6 @@ public sealed class ProfileViewModel : ObservableObject
         var connected = Monitors.Select(m => m.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Model.MonitorIds = Model.MonitorIds.Where(id => !connected.Contains(id))
             .Concat(Monitors.Where(m => m.IsSelected).Select(m => m.Id)).ToList();
-        RefreshColorScope();
         RaiseAll(nameof(Subtitle));
         C.ProfileEdited(Model, structural: true);
     }

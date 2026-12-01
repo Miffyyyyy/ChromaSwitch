@@ -57,23 +57,10 @@ public partial class ProfilesPage : UserControl
         Open((FrameworkElement)sender, m);
     }
 
-    void ColorScope_Click(object sender, RoutedEventArgs e)
+    void MonitorTab_Click(object sender, RoutedEventArgs e)
     {
-        if (Vm?.Selected is not { IsDefault: true } p) return;
-        var menu = new ContextMenu();
-        var shared = new MenuItem { Header = "Shared default" };
-        shared.Click += (_, _) => p.EditDisplay(null);
-        menu.Items.Add(shared);
-        foreach (var monitor in p.DesktopMonitors)
-        {
-            var item = new MenuItem { Header = monitor.Label, ToolTip = monitor.Detail };
-            item.Click += (_, _) => p.EditDisplay(monitor.Id);
-            menu.Items.Add(item);
-        }
-        Open((FrameworkElement)sender, menu);
+        if (sender is FrameworkElement { DataContext: MonitorChoice monitor }) monitor.Select();
     }
-
-    void UseShared_Click(object sender, RoutedEventArgs e) => Vm?.Selected?.UseSharedDefault();
 
     void Templates_Click(object sender, RoutedEventArgs e)
     {

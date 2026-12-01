@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Select a monitor by name on the Default profile to edit its own colors. The main display appears first. Manage each display directly from its tab.
+
 ## 1.2.0
 
 - Set separate desktop colors for each controlled monitor under Default → Colors for.

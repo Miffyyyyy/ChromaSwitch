@@ -161,7 +161,7 @@ public sealed class SettingsViewModel : ObservableObject
                 {
                     S.Default.Color = p.Color;
                     S.Default.MonitorColors = p.MonitorColors;
-                    _main.Profiles[0].EditDisplay(null);
+                    _main.Profiles[0].RebuildMonitors(force: true);
                     _main.Profiles[0].RefreshAll();
                 }
                 continue;

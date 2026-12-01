@@ -202,6 +202,7 @@ public sealed class Profile
     public List<string> MonitorIds { get; set; } = [];
     public ColorSettings Color { get; set; } = new();
     public Dictionary<string, ColorSettings> MonitorColors { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, bool> DesktopManagement { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public ColorSettings ColorFor(string id) => MonitorColors.GetValueOrDefault(id) ?? Color;
     public Hotkey? Hotkey { get; set; }
     /// <summary>Executable used for the profile's icon.</summary>
@@ -218,6 +219,7 @@ public sealed class Profile
             Name = Name, IsDefault = IsDefault, Enabled = Enabled,
             Rules = Rules.Select(r => new MatchRule(r.Kind, r.Value)).ToList(),
             Activation = Activation, Target = Target, MonitorIds = [.. MonitorIds],
+            DesktopManagement = new(DesktopManagement, StringComparer.OrdinalIgnoreCase),
             MonitorColors = MonitorColors.ToDictionary(x => x.Key, x => x.Value.Clone(), StringComparer.OrdinalIgnoreCase),
             Color = Color.Clone(), Hotkey = Hotkey?.Clone(),
             IconPath = IconPath, Source = Source, CreatedUtc = newId ? DateTime.UtcNow : CreatedUtc,
@@ -234,6 +236,7 @@ public sealed class Profile
         MonitorIds ??= [];
         Color ??= new();
         Color.Sanitize();
+        DesktopManagement = new(DesktopManagement ?? new(), StringComparer.OrdinalIgnoreCase);
         MonitorColors ??= new();
         var colors = new Dictionary<string, ColorSettings>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, look) in MonitorColors)

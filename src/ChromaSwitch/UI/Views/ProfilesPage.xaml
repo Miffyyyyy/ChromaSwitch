@@ -132,7 +132,20 @@
                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="14" Foreground="{StaticResource Text2Brush}" Margin="0,0,8,0" />
                                 <TextBlock Text="Monitor" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </StackPanel>
-                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
+                            <Grid>
+                            <StackPanel Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                <ItemsControl ItemsSource="{Binding Monitors}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <RadioButton Content="{Binding TabLabel}" IsChecked="{Binding IsEditing, Mode=OneWay}"
+                                                         Style="{StaticResource Segment}" Click="MonitorTab_Click" ToolTip="{Binding Detail}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <CheckBox Margin="4,8,0,0" Content="Manage this monitor" IsChecked="{Binding ManageMonitor}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource Segment}" Content="Main" GroupName="Mon"
                                                  ToolTip="Only your main monitor"
@@ -149,6 +162,7 @@
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Selected}" />
                                 </StackPanel>
                             </Border>
+                            </Grid>
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Monitors}" Margin="0,12,0,0" Visibility="{Binding ShowMonitorPicker, Converter={StaticResource BoolVis}}">
                             <ItemsControl.ItemsPanel>
@@ -167,13 +181,8 @@
                 </Border>
 
                 <!-- Color card -->
-                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <Border IsEnabled="{Binding ManageMonitor}" Style="{StaticResource Card}" Margin="0,14,0,0">
                     <StackPanel>
-                        <WrapPanel Margin="0,0,0,12" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="Colors for" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <Button Content="{Binding ColorScope}" Click="ColorScope_Click" ToolTip="Choose a desktop monitor to customize" />
-                            <Button Content="Use shared default" Margin="8,0,0,0" Click="UseShared_Click" Visibility="{Binding EditingMonitor, Converter={StaticResource BoolVis}}" />
-                        </WrapPanel>
                         <Grid Margin="0,0,0,16">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />

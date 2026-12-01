@@ -48,6 +48,7 @@ public class DesktopDefaultsAndBackupTests
         var dest = Directory.CreateDirectory(Path.Combine(temp.Path, "destination")).FullName;
         var settings = new AppSettings { ShowOsd = false, CaptureHotkey = new Hotkey(2, 0x77) };
         settings.Sanitize();
+        settings.Default.DesktopManagement["second"] = false;
         settings.Default.MonitorColors["second"] = new ColorSettings { Hue = 75 };
         Directory.CreateDirectory(Path.Combine(source, "references"));
         var name = Path.Combine("references", $"{settings.Default.Id:N}.png");
@@ -64,6 +65,7 @@ public class DesktopDefaultsAndBackupTests
         var restored = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(Path.Combine(dest, "settings.json")), SettingsStore.Json)!;
         Assert.False(restored.ShowOsd);
         Assert.Equal(settings.Default.Id, restored.Default.Id);
+        Assert.False(restored.Default.DesktopManagement["second"]);
         Assert.Equal(75, restored.Default.ColorFor("second").Hue);
         Assert.True(settings.CaptureHotkey.SameAs(restored.CaptureHotkey));
         Assert.Single(Directory.GetDirectories(temp.Path, "destination.before-restore-*"));

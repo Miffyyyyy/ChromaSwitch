@@ -283,9 +283,13 @@ public sealed class AppController : IDisposable
     public bool IsControlled(DisplayInfo d) => _evaluated ? _controlled.Contains(d.GdiName) : CoveredByDefault(d);
 
     /// <summary>The Default profile's monitors (main monitor unless the user chose otherwise).</summary>
+    public ColorSettings MainDesktopColor => Engine.States.FirstOrDefault(s => s.Display.IsPrimary) is { } primary
+        ? Settings.Default.ColorFor(primary.Display.Id) : Settings.Default.Color;
+
     public bool CoveredByDefault(DisplayInfo d)
     {
         var def = Settings.Default;
+        if (def.DesktopManagement.TryGetValue(d.Id, out var managed)) return managed;
         return def.Target switch
         {
             MonitorTarget.All => true,
