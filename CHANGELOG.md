@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Refined the Default monitor selector with named display cards, clear selection borders and a styled desktop-color toggle.
+
 ## 1.2.1
 
 - Select a monitor by name on the Default profile to edit its own colors. The main display appears first. Manage each display directly from its tab.

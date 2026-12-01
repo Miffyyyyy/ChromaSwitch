@@ -18,7 +18,7 @@ public sealed class MonitorChoice : ObservableObject
     public string Label { get; }
     public string Detail { get; }
     public DisplayInfo Display { get; }
-    public string TabLabel => Display.IsPrimary ? $"Main · {Label}" : Label;
+    public string DisplayCaption => Display.IsPrimary ? $"Display {Display.DisplayNumber} · Main" : $"Display {Display.DisplayNumber}";
     public bool IsEditing => _owner.SelectedDisplayId == Id;
     public void Select() => _owner.SelectDisplay(Id);
     public void RefreshTab() => Raise(nameof(IsEditing));
