@@ -17,16 +17,16 @@
 Set your colors once per game and forget about it. When the game is in focus, ChromaSwitch fades in its profile; alt-tab away and your desktop colors come back. No more digging through the NVIDIA Control Panel every time you switch games.
 
 <p align="center">
-  <img src="docs/screenshots/profile-editor.png" width="820" alt="ChromaSwitch profile editor with per-game colors and a reference shot" />
+  <img src="docs/screenshots/profile-editor.png" width="820" alt="ChromaSwitch ChromaSwitch profile editor with independent desktop colors" />
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/fullscreen-preview.png" alt="Fullscreen preview of a game screenshot with live sliders" /></td>
+    <td width="50%"><img src="docs/screenshots/light-mode.png" alt="ChromaSwitch light theme" /></td>
     <td width="50%"><img src="docs/screenshots/settings.png" alt="ChromaSwitch settings" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Tune against a real game shot, fullscreen, with the GPU applying your colors</sub></td>
+    <td align="center"><sub>Switch between dark and light themes from the app header</sub></td>
     <td align="center"><sub>Short global shortcuts, tray app, start with Windows</sub></td>
   </tr>
 </table>
@@ -35,14 +35,17 @@ Set your colors once per game and forget about it. When the game is in focus, Ch
 
 - **Per-game profiles**: brightness, contrast and gamma (per channel, like NVCP), plus digital vibrance and hue
 - **Automatic switching** when a game is focused, or for as long as it runs
-- **Monitors per profile**: Default colors go on your main monitor; each game/app follows its own window (move it to another monitor and the colors move with it), or uses the main monitor, all, or ones you pick. Monitors no profile is using are left alone for you to set yourself (e.g. in NVCP), and get their own colors back after a game/app used them
+- **Monitors per profile**: game/app profiles follow their window, or target the main monitor, all displays, or a selection. Each desktop monitor has its own saved colors and an Enable color control toggle.
+- **Independent desktop colors**: under Default, select a monitor by name, turn on Enable color control, and adjust its sliders. The primary display is labeled Main. The optional software saturation filter still applies across the desktop.
+- **Full backup and restore**: Settings → Back up everything saves profiles, preferences, hotkeys and reference screenshots in one file. Restore backup takes effect when you reopen ChromaSwitch.
 - **Finds your games** in Steam, Epic, GOG, Ubisoft, Xbox, Battle.net, Riot and more, or from running apps
-- **Live preview** while you tune, with a tone curve and test pattern
+- **Live preview** with a tone curve and test pattern. Turning preview off keeps the pre-edit colors while you adjust the saved profile; leaving the editor applies your saved desktop settings.
 - **In-game reference shots**: press **Alt + P** in any game or app to save a full-resolution screenshot to its profile, then tune against it fullscreen with the real colors applied (hold Space to compare)
 - **Presets**: Competitive vivid, Shadow lift, Night ops, Cinematic, Warm, Cool…
 - **Global shortcuts** of up to 4 keys: per profile, game filter on/off (Ctrl + F10), cycle profiles (Ctrl + F11), panic reset (Ctrl + F9)
 - **Share codes**: copy a profile as `CS1:…` text and send it to friends
 - **Self-healing**: re-applies after sleep, resolution changes or games that reset gamma
+- **Dark and light themes** with a solid-color logo and a theme switch in the header.
 - **Tray app**: tiny footprint, starts with Windows, smooth fades, on-screen badge
 - **Safe**: no injection, no admin, restores your colors on exit, crash-safe
 
@@ -54,7 +57,7 @@ Set your colors once per game and forget about it. When the game is in focus, Ch
 | **AMD** | ✅ gamma ramp | ✅ ADL (Adrenalin) | ✅ ADL |
 | **Intel / other** | ✅ gamma ramp | ✅ software saturation (opt-in) | ✅ software |
 
-¹ On NVIDIA, all five controls go through the same driver settings as the NVIDIA Control Panel, so NVCP always shows the same values and nothing stacks. This works per monitor with any number of NVIDIA monitors and GPUs; each one is matched to its NVCP entry (even two identical models), and a monitor that can't be confirmed safely, or is in HDR, falls back to the Windows color curve. In mixed setups, the NVIDIA monitors stay native and the others use their own row below.
+¹ On NVIDIA, all five controls go through the same driver settings as the NVIDIA Control Panel, so supported displays use the same values without stacking a separate gamma layer. Displays are mapped individually, including multi-monitor and multi-GPU setups; each one is matched to its NVCP entry (even two identical models), and a monitor that can't be confirmed safely, or is in HDR, falls back to the Windows color curve. In mixed setups, the NVIDIA monitors stay native and the others use their own row below.
 
 ChromaSwitch checks your drivers on first launch. If something's missing (for example the NVIDIA Control Panel or AMD Software), it tells you what to install.
 
@@ -91,7 +94,7 @@ Press **Ctrl + F9** to reset ChromaSwitch's monitors to neutral instantly.
 dotnet run --project src/ChromaSwitch
 ```
 
-Push a tag like `v1.0.0` and GitHub Actions builds x64 + ARM64 artifacts and drafts a release.
+The Build & Release workflow runs manually from GitHub Actions. Running it against a version tag builds x64 + ARM64 packages and drafts a release.
 
 ## Credits
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.4
+
+- Isolate saved editor changes from preview-off colors; preview targets refresh on focus and monitor changes.
+- Follow running app windows across monitors and re-evaluate process identities even when executable names are unchanged.
+- Empty monitor selections affect no monitors. Emergency reset retains ownership of temporarily borrowed monitors.
+- Preserve in-progress fades during repeated evaluations and retry failed color writes.
+- Independent desktop colors for each named monitor, with a neutral reset when color control is disabled.
+- Refresh NVIDIA Control Panel display mappings after reconnects and display changes, with delayed retries for driver recovery.
+- Full setup backup and restore, including profiles, preferences, shortcuts and reference screenshots.
+- Dark indigo and light themes, a working theme switch, refreshed solid-color logo and more compact layout.
+- Visible profile Delete button and clearer NVIDIA Control Panel labels.
+
 ## 1.1.0
 
 - Monitors per profile, at the top of each profile: Default uses the main monitor; game/apps follow their window by default (move it to another monitor and the colors move within about a second), or use Main, All or Pick. Monitors no profile uses are left alone for you to adjust yourself, and get their own colors back after a game/app used them

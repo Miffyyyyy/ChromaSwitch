@@ -25,7 +25,7 @@
                     <ItemsControl ItemsSource="{Binding Checks}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource Surface2Brush}" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
+                                <Border Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -57,35 +57,35 @@
                     <ItemsControl ItemsSource="{Binding Displays}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource Surface2Brush}" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
+                                <Border Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="22" Foreground="{StaticResource AccentBrush}" Margin="0,0,14,0" />
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="22" Foreground="{DynamicResource AccentBrush}" Margin="0,0,14,0" />
                                         <StackPanel Grid.Column="1">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                                 <Border Style="{StaticResource Chip}" Padding="6,1" Margin="8,0,0,0" Visibility="{Binding Primary, Converter={StaticResource BoolVis}}">
-                                                    <TextBlock Text="Primary" FontSize="10.5" Foreground="{StaticResource Text2Brush}" />
+                                                    <TextBlock Text="Primary" FontSize="10.5" Foreground="{DynamicResource Text2Brush}" />
                                                 </Border>
-                                                <Border Style="{StaticResource Chip}" Padding="6,1" Margin="6,0,0,0" Background="{StaticResource WarnSoftBrush}" BorderThickness="0" Visibility="{Binding Hdr, Converter={StaticResource BoolVis}}">
-                                                    <TextBlock Text="HDR" FontSize="10.5" Foreground="{StaticResource WarnBrush}" />
+                                                <Border Style="{StaticResource Chip}" Padding="6,1" Margin="6,0,0,0" Background="{DynamicResource WarnSoftBrush}" BorderThickness="0" Visibility="{Binding Hdr, Converter={StaticResource BoolVis}}">
+                                                    <TextBlock Text="HDR" FontSize="10.5" Foreground="{DynamicResource WarnBrush}" />
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{Binding Detail}" Style="{StaticResource Sub}" Margin="0,2,0,0" />
-                                            <TextBlock Style="{StaticResource Sub}" Foreground="{StaticResource Text3Brush}" Margin="0,2,0,0">
+                                            <TextBlock Style="{StaticResource Sub}" Foreground="{DynamicResource Text3Brush}" Margin="0,2,0,0">
                                                 <Run Text="Now:" /> <Run Text="{Binding Current, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                             <Border Style="{StaticResource Chip}" Padding="8,3" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding Gamma}" FontSize="11" Foreground="{StaticResource Text2Brush}" />
+                                                <TextBlock Text="{Binding Gamma}" FontSize="11" Foreground="{DynamicResource Text2Brush}" />
                                             </Border>
                                             <Border Style="{StaticResource Chip}" Padding="8,3" Margin="0,6,0,0" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding Vibrance}" FontSize="11" Foreground="{StaticResource Text2Brush}" />
+                                                <TextBlock Text="{Binding Vibrance}" FontSize="11" Foreground="{DynamicResource Text2Brush}" />
                                             </Border>
                                         </StackPanel>
                                     </Grid>
@@ -98,7 +98,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE950;" Foreground="{StaticResource Text2Brush}" Margin="0,0,10,0" />
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE950;" Foreground="{DynamicResource Text2Brush}" Margin="0,0,10,0" />
                                     <TextBlock Text="{Binding}" />
                                 </StackPanel>
                             </DataTemplate>

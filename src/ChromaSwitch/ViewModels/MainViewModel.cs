@@ -142,9 +142,9 @@ public sealed class MainViewModel : ObservableObject
         set
         {
             if (value == null && Profiles.Count > 0) return; // keep a selection
-            _selected?.TakeSnapshot();
+            if (ReferenceEquals(_selected, value)) return;
             if (!Set(ref _selected, value)) return;
-            _editing = null; // just selecting a profile never changes the screen
+            _editing = null;
             _selected?.TakeSnapshot();
             Raise(nameof(IsPinned));
             UpdatePreview();
@@ -166,15 +166,23 @@ public sealed class MainViewModel : ObservableObject
 
     void UpdatePreview()
     {
+        Controller.SetEditor((_windowActive && _page == Page.Profiles && !AddGame.IsOpen) || _viewer != null ? _selected?.Model : null);
         if (_viewer != null)
         {
-            Controller.SetPreview(_comparing ? (_viewer.IsDefault ? NeutralPreview : Settings.Default) : _viewer.Model);
+            var comparison = new Profile
+            {
+                Name = "Without profile", Target = MonitorTarget.GameMonitor,
+                Color = _viewer.IsDefault ? ColorSettings.Neutral :
+                    Settings.Default.ColorFor(_viewer.SelectedDisplayId ?? Controller.Engine.States.FirstOrDefault(s => s.Display.IsPrimary)?.Display.Id ?? ""),
+            };
+            var look = new Profile { Name = _viewer.Name, Target = MonitorTarget.GameMonitor, Color = _viewer.Color.Clone() };
+            Controller.SetPreview(_comparing ? comparison : look);
             return;
         }
-        // Preview only while you are actually adjusting the selected profile in this window.
+        // The switch previews immediately and remains scoped to the visible editor.
         bool preview = _windowActive && _page == Page.Profiles && Settings.LivePreview && _selected != null
-                       && ReferenceEquals(_editing, _selected) && !AddGame.IsOpen;
-        Controller.SetPreview(preview ? _selected!.Model : null);
+                       && !AddGame.IsOpen;
+        Controller.SetPreview(preview ? _selected!.Model : null, preview && _selected!.IsDefault ? _selected.SelectedDisplayId : null);
     }
 
     public void RefreshPreview() => UpdatePreview();
@@ -182,7 +190,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Called when a profile's colors are edited; starts the live preview for it.</summary>
     public void MarkEditing(ProfileViewModel p)
     {
-        if (!ReferenceEquals(p, _selected) || ReferenceEquals(_editing, p)) return;
+        if (!ReferenceEquals(p, _selected)) return;
         _editing = p;
         UpdatePreview();
     }
@@ -250,7 +258,7 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>True when brightness/contrast/gamma go straight through NVIDIA's own controls.</summary>
     public bool NvidiaMode => Controller.Engine.AnyNvcpGamma;
-    public string ColorModeText => NvidiaMode ? "NVIDIA mode · no delay" : "Windows color mode";
+    public string ColorModeText => NvidiaMode ? "NVIDIA Control Panel" : "Windows color mode";
     public string ColorModeTip => NvidiaMode
         ? "All colors are set through the NVIDIA Control Panel's own settings, inside the GPU. No extra layer and no added latency; NVCP shows the same values."
         : "Brightness, contrast and gamma use Windows' per-monitor color curve. Vibrance and hue use your GPU's own controls where available.";

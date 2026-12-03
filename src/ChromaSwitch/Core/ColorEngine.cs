@@ -93,7 +93,7 @@ public sealed class ColorEngine : IDisposable
         foreach (var d in displays)
         {
             alive.Add(d.GdiName);
-            if (!_states.TryGetValue(d.GdiName, out var st))
+            if (!_states.TryGetValue(d.GdiName, out var st) || !string.Equals(st.Display.Id, d.Id, StringComparison.OrdinalIgnoreCase))
             {
                 st = new DisplayState { Display = d };
                 st.Current = Capture(d.GdiName);
@@ -188,7 +188,7 @@ public sealed class ColorEngine : IDisposable
         foreach (var st in _states.Values)
         {
             if (!targets.TryGetValue(st.Display.GdiName, out var target)) continue;
-            if (!force && st.Target.SameAs(target) && !_animating && st.Current.SameAs(target)) continue;
+            if (!SwitchingPolicy.NeedsTargetUpdate(st, target, _animating, force)) continue;
             st.From = st.Current.Clone();
             st.Target = target.Clone();
             st.BackoffUntil = default;
@@ -199,6 +199,7 @@ public sealed class ColorEngine : IDisposable
 
         if (animate && TransitionMs > 0 && !Suspended)
         {
+            foreach (var st in _states.Values) st.From = st.Current.Clone();
             _animStart = DateTime.UtcNow;
             _animDuration = TransitionMs;
             _animating = true;
@@ -250,12 +251,14 @@ public sealed class ColorEngine : IDisposable
         st.Target = look.Clone();
         st.Overrides.Clear();
         if (!st.Current.SameAs(look)) Write(st, look, force: false);
+        ApplySoftware();
         StateChanged?.Invoke();
     }
 
     void Write(DisplayState st, ColorSettings s, bool force)
     {
         var gdi = st.Display.GdiName;
+        bool gammaOk = true, vibranceOk = true, hueOk = true;
 
         // NVIDIA: brightness/contrast/gamma straight into NVCP's own setting (GPU pipeline, no layer).
         if (st.NvcpGamma)
@@ -264,6 +267,7 @@ public sealed class ColorEngine : IDisposable
             {
                 if (st.Gamma != GammaResult.Failed) Logger.Warn($"NVIDIA rejected color settings for {st.Display.ShortGdiName}");
                 st.Gamma = GammaResult.Failed;
+                gammaOk = false;
             }
             else st.Gamma = GammaResult.Applied;
         }
@@ -272,6 +276,7 @@ public sealed class ColorEngine : IDisposable
         {
             var ramp = GammaMath.BuildRamp(s);
             var result = GammaController.Apply(gdi, ramp, out var applied, out var strength);
+            gammaOk = result != GammaResult.Failed;
             if (result != GammaResult.Failed) st.ExpectedRamp = applied;
             if (result != st.Gamma || Math.Abs(strength - st.GammaStrength) > 0.01)
             {
@@ -286,11 +291,15 @@ public sealed class ColorEngine : IDisposable
         if (st.Vendor != null)
         {
             if (st.NativeVibrance && (force || Math.Abs(st.Current.Vibrance - s.Vibrance) > 0.01))
-                st.Vendor.SetVibrance(gdi, s.Vibrance);
+                vibranceOk = st.Vendor.SetVibrance(gdi, s.Vibrance);
             if (st.NativeHue && (force || st.Current.Hue != s.Hue))
-                st.Vendor.SetHue(gdi, s.Hue);
+                hueOk = st.Vendor.SetHue(gdi, s.Hue);
         }
-        st.Current = s.Clone();
+        var confirmed = s.Clone();
+        if (!gammaOk) { confirmed.Red = st.Current.Red.Clone(); confirmed.Green = st.Current.Green.Clone(); confirmed.Blue = st.Current.Blue.Clone(); }
+        if (!vibranceOk) confirmed.Vibrance = st.Current.Vibrance;
+        if (!hueOk) confirmed.Hue = st.Current.Hue;
+        st.Current = confirmed;
     }
 
     void ApplySoftware()
@@ -306,6 +315,7 @@ public sealed class ColorEngine : IDisposable
             .OrderByDescending(s => Math.Abs(s.Current.Vibrance - 50) + (s.Current.Hue == 0 ? 0 : 10))
             .FirstOrDefault();
         if (pick != null) Software.Apply(pick.Current.Vibrance, pick.Current.Hue);
+        else Software.Reset();
     }
 
     /// <summary>Forces every monitor to be re-written (after sleep, display change, unlock…).</summary>
@@ -314,7 +324,6 @@ public sealed class ColorEngine : IDisposable
         if (Suspended) return;
         foreach (var st in _states.Values)
         {
-            st.Current = st.Target.Clone();
             ApplyTo(st, st.Target, force: true);
         }
         ApplySoftware();
@@ -333,14 +342,14 @@ public sealed class ColorEngine : IDisposable
     /// writes the given look straight to every monitor without timers or the dispatcher.
     /// Monitors in <paramref name="own"/> (borrowed by a game/app profile) get their own colors back instead.
     /// </summary>
-    public void EmergencyRestore(ColorSettings fallback, IReadOnlyDictionary<string, ColorSettings>? own = null)
+    public void EmergencyRestore(Func<DisplayInfo, ColorSettings> fallback, IReadOnlyDictionary<string, ColorSettings>? own = null)
     {
         foreach (var st in _states.Values.ToList())
         {
             try
             {
                 if (!Controlled(st)) continue;
-                var look = own != null && own.TryGetValue(st.Display.GdiName, out var o) ? o : fallback;
+                var look = own != null && own.TryGetValue(st.Display.GdiName, out var o) ? o : fallback(st.Display);
                 if (st.NvcpGamma) Nvcp?.Apply(st.Display.GdiName, look);
                 else if (!st.Display.IsHdr) GammaController.Apply(st.Display.GdiName, GammaMath.BuildRamp(look), out _, out _);
                 if (st.NativeVibrance) st.Vendor?.SetVibrance(st.Display.GdiName, look.Vibrance);
@@ -362,11 +371,11 @@ public sealed class ColorEngine : IDisposable
         foreach (var st in _states.Values)
         {
             if (now < st.BackoffUntil || !Controlled(st)) continue;
-            bool overridden = false;
+            bool overridden = !st.Current.SameAs(st.Target);
             try
             {
                 // Only defend non-neutral gamma: when neutral we leave other apps (f.lux etc.) alone.
-                if (st.NvcpGamma)
+                if (!overridden && st.NvcpGamma)
                 {
                     if (!st.Target.GammaIsNeutral && !Nvcp!.Matches(st.Display.GdiName, st.Target)) overridden = true;
                 }

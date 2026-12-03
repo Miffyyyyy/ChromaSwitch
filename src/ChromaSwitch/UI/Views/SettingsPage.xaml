@@ -15,7 +15,7 @@
         </Style>
         <Style x:Key="Divider" TargetType="Border">
             <Setter Property="Height" Value="1" />
-            <Setter Property="Background" Value="{StaticResource StrokeBrush}" />
+            <Setter Property="Background" Value="{DynamicResource StrokeBrush}" />
         </Style>
     </UserControl.Resources>
 
@@ -52,7 +52,7 @@
                     </DockPanel>
                     <Border Style="{StaticResource Divider}" />
                     <DockPanel Style="{StaticResource Row}" ToolTip="How smoothly colors fade between profiles. Double-click to reset.">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding TransitionText}" Width="60" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Text2Brush}" FontFamily="{StaticResource MonoFont}" FontSize="12" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding TransitionText}" Width="60" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Text2Brush}" FontFamily="{StaticResource MonoFont}" FontSize="12" />
                         <Slider DockPanel.Dock="Right" Width="200" Minimum="0" Maximum="1000" SmallChange="50" LargeChange="100" VerticalAlignment="Center" Value="{Binding TransitionMs}" ui:SliderAssist.ResetValue="300" />
                         <TextBlock Text="Fade duration" Style="{StaticResource RowText}" />
                     </DockPanel>
@@ -91,7 +91,7 @@
                         <ui:HotkeyBox DockPanel.Dock="Right" Hotkey="{Binding CaptureHotkey}" Width="200" VerticalAlignment="Center" FontFamily="{StaticResource MonoFont}" FontSize="12" Padding="8,5" />
                         <TextBlock Text="Capture reference shot" Style="{StaticResource RowText}" />
                     </DockPanel>
-                    <TextBlock Text="{Binding HotkeyConflictText}" Style="{StaticResource Sub}" Foreground="{StaticResource WarnBrush}" Margin="0,0,0,12"
+                    <TextBlock Text="{Binding HotkeyConflictText}" Style="{StaticResource Sub}" Foreground="{DynamicResource WarnBrush}" Margin="0,0,0,12"
                                Visibility="{Binding HasHotkeyConflicts, Converter={StaticResource BoolVis}}" />
                 </StackPanel>
             </Border>
@@ -121,8 +121,10 @@
 
             <TextBlock Text="DATA" Style="{StaticResource Caption}" Margin="4,22,0,8" />
             <WrapPanel ToolTip="{Binding DataDir}">
-                <Button Command="{Binding ExportAllCommand}" Margin="0,0,8,8" Content="Export" />
-                <Button Command="{Binding ImportAllCommand}" Margin="0,0,8,8" Content="Import" />
+                <Button Command="{Binding BackupCommand}" Margin="0,0,8,8" Content="Back up everything" />
+                <Button Command="{Binding RestoreCommand}" Margin="0,0,8,8" Content="Restore backup" />
+                <Button Command="{Binding ExportAllCommand}" Margin="0,0,8,8" Content="Export profiles" />
+                <Button Command="{Binding ImportAllCommand}" Margin="0,0,8,8" Content="Import profiles" />
                 <Button Command="{Binding OpenDataCommand}" Margin="0,0,8,8" Content="Open folder" />
                 <Button Command="{Binding ResetAppCommand}" Style="{StaticResource DangerButton}" Margin="0,0,8,8" Content="Reset everything" />
             </WrapPanel>

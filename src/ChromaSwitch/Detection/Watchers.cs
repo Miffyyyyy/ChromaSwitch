@@ -45,9 +45,9 @@ public sealed class ForegroundWatcher : IDisposable
         if (pid == _movePid && _moveHook != IntPtr.Zero) return;
         if (_moveHook != IntPtr.Zero) { Native.UnhookWinEvent(_moveHook); _moveHook = IntPtr.Zero; }
         _movePid = pid;
-        if (pid == 0 || pid == Environment.ProcessId) return;
+        if (pid == 0) return;
         _moveHook = Native.SetWinEventHook(Native.EVENT_OBJECT_LOCATIONCHANGE, Native.EVENT_OBJECT_LOCATIONCHANGE, IntPtr.Zero, _moveProc, pid, 0,
-            Native.WINEVENT_OUTOFCONTEXT | Native.WINEVENT_SKIPOWNPROCESS);
+            Native.WINEVENT_OUTOFCONTEXT);
     }
 
     void OnMoveEvent(IntPtr hook, uint evt, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
@@ -92,7 +92,6 @@ public sealed class ProcessWatcher : IDisposable
 {
     readonly DispatcherTimer _timer;
     readonly Dictionary<uint, ProcessIdentity> _known = [];
-    string _signature = "";
 
     public event Action? Changed;
     public bool Enabled { get => _timer.IsEnabled; set { if (value) { if (!_timer.IsEnabled) { _timer.Start(); Poll(); } } else _timer.Stop(); } }
@@ -113,12 +112,11 @@ public sealed class ProcessWatcher : IDisposable
             foreach (var pid in _known.Keys.Where(p => !snap.ContainsKey(p)).ToList()) _known.Remove(pid);
             foreach (var (pid, name) in snap)
             {
-                if (_known.TryGetValue(pid, out var existing) && string.Equals(existing.ExeName, name, StringComparison.OrdinalIgnoreCase)) continue;
+                // Re-read identity to handle reused PIDs and newly accessible executable paths.
                 _known[pid] = new ProcessIdentity(pid, name, ProcessInfo.GetPath(pid));
             }
-            // Only notify when the set of exe names changes.
-            var sig = string.Join("|", _known.Values.Select(p => p.ExeName).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase));
-            if (sig != _signature) { _signature = sig; Changed?.Invoke(); }
+            // Window placement can change even when the process set is unchanged.
+            Changed?.Invoke();
         }
         catch (Exception ex) { Logger.Error("Process poll failed", ex); }
     }

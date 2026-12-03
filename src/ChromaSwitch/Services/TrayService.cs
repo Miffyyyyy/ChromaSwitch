@@ -35,7 +35,7 @@ public sealed class TrayService : IDisposable
 
     static ToolStripItem Style(ToolStripItem item)
     {
-        item.ForeColor = Color.FromArgb(232, 236, 244);
+        item.ForeColor = ThemeColor("TextBrush");
         item.Padding = new Padding(2, 3, 2, 3);
         if (item is ToolStripMenuItem mi)
             foreach (ToolStripItem child in mi.DropDownItems) Style(child);
@@ -66,26 +66,32 @@ public sealed class TrayService : IDisposable
         _menu.Dispose();
     }
 
+    static Color ThemeColor(string key)
+    {
+        var brush = (System.Windows.Media.SolidColorBrush)System.Windows.Application.Current.FindResource(key);
+        return Color.FromArgb(brush.Color.R, brush.Color.G, brush.Color.B);
+    }
+
     sealed class DarkRenderer : ToolStripProfessionalRenderer
     {
         public DarkRenderer() : base(new DarkColors()) { RoundedEdges = false; }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Enabled ? Color.FromArgb(232, 236, 244) : Color.FromArgb(120, 128, 145);
+            e.TextColor = e.Item.Enabled ? ThemeColor("TextBrush") : ThemeColor("Text3Brush");
             base.OnRenderItemText(e);
         }
 
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
         {
-            e.ArrowColor = Color.FromArgb(160, 168, 185);
+            e.ArrowColor = ThemeColor("Text2Brush");
             base.OnRenderArrow(e);
         }
 
         protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
         {
             var r = e.ImageRectangle;
-            using var brush = new SolidBrush(Color.FromArgb(139, 123, 255));
+            using var brush = new SolidBrush(ThemeColor("AccentBrush"));
             var g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             int d = Math.Min(r.Width, r.Height) / 2;
@@ -95,9 +101,9 @@ public sealed class TrayService : IDisposable
 
     sealed class DarkColors : ProfessionalColorTable
     {
-        static readonly Color Bg = Color.FromArgb(22, 26, 35);
-        static readonly Color Hover = Color.FromArgb(40, 46, 64);
-        static readonly Color Border = Color.FromArgb(48, 54, 72);
+        static Color Bg => ThemeColor("SurfaceBrush");
+        static Color Hover => ThemeColor("Surface3Brush");
+        static Color Border => ThemeColor("StrokeBrush");
         public override Color ToolStripDropDownBackground => Bg;
         public override Color ImageMarginGradientBegin => Bg;
         public override Color ImageMarginGradientMiddle => Bg;

@@ -17,6 +17,7 @@ public partial class MainWindow : Window
         _vm = vm;
         DataContext = vm;
         InitializeComponent();
+        ThemeButton.Content = vm.Settings.LightTheme ? "\uE708" : "\uE706";
 
         var s = vm.Settings;
         if (s.WindowWidth >= MinWidth && s.WindowHeight >= MinHeight
@@ -43,6 +44,15 @@ public partial class MainWindow : Window
         };
     }
 
+    void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.Settings.LightTheme = !_vm.Settings.LightTheme;
+        AppTheme.Apply(_vm.Settings.LightTheme);
+        ThemeButton.Content = _vm.Settings.LightTheme ? "\uE708" : "\uE706";
+        _vm.Controller.Store.Save();
+        ApplyDwmStyle();
+    }
+
     void OnDialogChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(DialogViewModel.IsOpen) && _vm.Dialog.IsOpen && _vm.Dialog.ShowInput)
@@ -52,7 +62,7 @@ public partial class MainWindow : Window
     void ApplyDwmStyle()
     {
         var hwnd = new WindowInteropHelper(this).Handle;
-        int dark = 1, round = 2, border = 0x00362D24; // COLORREF (BGR) for #242D36
+        int dark = _vm.Settings.LightTheme ? 0 : 1, round = 2, border = 0x00362D24; // COLORREF (BGR) for #242D36
         Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
         Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int)); // Windows 11 only; ignored on 10
         Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_BORDER_COLOR, ref border, sizeof(int));

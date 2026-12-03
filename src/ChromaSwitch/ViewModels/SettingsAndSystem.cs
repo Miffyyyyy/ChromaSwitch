@@ -16,6 +16,8 @@ public sealed class SettingsViewModel : ObservableObject
     public SettingsViewModel(MainViewModel main)
     {
         _main = main;
+        BackupCommand = new RelayCommand(BackUp);
+        RestoreCommand = new RelayCommand(Restore);
         ExportAllCommand = new RelayCommand(ExportAll);
         ImportAllCommand = new RelayCommand(ImportAll);
         OpenDataCommand = new RelayCommand(() => Shell.Open(C.Store.DataDir));
@@ -89,6 +91,35 @@ public sealed class SettingsViewModel : ObservableObject
         public List<Profile> Profiles { get; set; } = [];
     }
 
+    public ICommand BackupCommand { get; }
+    public ICommand RestoreCommand { get; }
+    const string BackupFilter = "ChromaSwitch full backup (*.csbackup)|*.csbackup";
+
+    void BackUp()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = BackupFilter, FileName = $"ChromaSwitch-{DateTime.Now:yyyy-MM-dd}.csbackup" };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            SetupBackup.Write(dialog.FileName, C.Store.DataDir, S);
+            _main.ShowToast("Full backup saved");
+        }
+        catch (Exception ex) { _main.ShowToast("Backup failed: " + ex.Message); }
+    }
+
+    async void Restore()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = BackupFilter };
+        if (dialog.ShowDialog() != true) return;
+        if (!await _main.Dialog.Show("Restore this backup?", "ChromaSwitch will close. Open it again to use the restored profiles, settings and screenshots. Your previous data folder will be kept beside the restored one.", "Restore and close", "Cancel")) return;
+        try
+        {
+            SetupBackup.Prepare(dialog.FileName, C.Store.DataDir);
+            App.Current.ExitApp();
+        }
+        catch (Exception ex) { _main.ShowToast("Restore failed: " + ex.Message); }
+    }
+
     void ExportAll()
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
@@ -126,7 +157,13 @@ public sealed class SettingsViewModel : ObservableObject
             p.Sanitize();
             if (p.IsDefault)
             {
-                if (replaceDefault) { S.Default.Color = p.Color.Clone(); _main.Profiles[0].RefreshAll(); }
+                if (replaceDefault)
+                {
+                    S.Default.Color = p.Color;
+                    S.Default.MonitorColors = p.MonitorColors;
+                    _main.Profiles[0].RebuildMonitors(force: true);
+                    _main.Profiles[0].RefreshAll();
+                }
                 continue;
             }
             p.Id = Guid.NewGuid();

@@ -52,12 +52,14 @@ public partial class ProfilesPage : UserControl
             m.Items.Add(new Separator());
             m.Items.Add(Item("Move up (higher priority)", "", Vm.MoveUpCommand, p));
             m.Items.Add(Item("Move down", "", Vm.MoveDownCommand, p));
-            m.Items.Add(new Separator());
-            var del = Item("Delete profile", "", Vm.DeleteCommand, p);
-            del.Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("BadBrush");
-            m.Items.Add(del);
+
         }
         Open((FrameworkElement)sender, m);
+    }
+
+    void MonitorTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: MonitorChoice monitor }) monitor.Select();
     }
 
     void Templates_Click(object sender, RoutedEventArgs e)

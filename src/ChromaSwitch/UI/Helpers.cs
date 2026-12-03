@@ -189,7 +189,7 @@ public sealed class CurveView : FrameworkElement
     static readonly Pen RedPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0x5C, 0x7A)), 2));
     static readonly Pen GreenPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80)), 2));
     static readonly Pen BluePen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA)), 2));
-    static readonly Pen WhitePen = Freeze(new Pen(new LinearGradientBrush(Color.FromRgb(0x9B, 0x8B, 0xFF), Color.FromRgb(0x22, 0xD3, 0xEE), 0), 2.25));
+    static readonly Pen WhitePen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xFA)), 2.25));
 
     static Pen Freeze(Pen p) { p.Freeze(); return p; }
 
@@ -197,7 +197,7 @@ public sealed class CurveView : FrameworkElement
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 10 || h < 10) return;
-        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x0E, 0x11, 0x17)), null, new Rect(0, 0, w, h), 10, 10);
+        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x21)), null, new Rect(0, 0, w, h), 10, 10);
         for (int i = 1; i < 4; i++)
         {
             dc.DrawLine(GridPen, new Point(w * i / 4, 0), new Point(w * i / 4, h));

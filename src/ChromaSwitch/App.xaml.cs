@@ -30,6 +30,14 @@ public partial class App : Application
         }
 
         var store = new SettingsStore(Dispatcher);
+        bool restored;
+        try { restored = SetupBackup.Activate(store.DataDir); }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Couldn't activate the restored backup. {ex.Message}", "ChromaSwitch");
+            Shutdown(1);
+            return;
+        }
         Logger.Initialize(store.DataDir);
         Logger.Info($"=== ChromaSwitch {AppInfo.Version} starting ({Environment.OSVersion.VersionString}) args=[{string.Join(" ", e.Args)}] ===");
 
@@ -38,6 +46,8 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += (_, ex) => { Logger.Error("Unobserved task exception", ex.Exception); ex.SetObserved(); };
 
         store.Load();
+        AppTheme.Apply(store.Settings.LightTheme);
+        if (restored) StartupManager.Set(store.Settings.StartWithWindows);
 
         try
         {
@@ -189,7 +199,7 @@ public partial class App : Application
             if (_controller != null)
             {
                 var s = _controller.Settings;
-                _controller.Engine.EmergencyRestore(s.OnExit == Core.ExitBehavior.ResetNeutral ? Core.ColorSettings.Neutral : s.Default.Color, _controller.BorrowedLooks);
+                _controller.Engine.EmergencyRestore(d => s.OnExit == Core.ExitBehavior.ResetNeutral ? Core.ColorSettings.Neutral : s.Default.ColorFor(d.Id), _controller.BorrowedLooks);
                 _controller.Store.SaveNow();
             }
         }

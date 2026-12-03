@@ -4,7 +4,7 @@
     <UserControl.Resources>
         <DataTemplate x:Key="PickTemplate">
             <Button Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
-                    HorizontalContentAlignment="Stretch" Padding="12,10" Margin="0,0,0,6" Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource StrokeBrush}">
+                    HorizontalContentAlignment="Stretch" Padding="12,10" Margin="0,0,0,6" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource StrokeBrush}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -12,23 +12,23 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Grid Width="38" Height="38">
-                        <Border CornerRadius="10" Background="{StaticResource Surface3Brush}" />
-                        <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource Text2Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border CornerRadius="10" Background="{StaticResource Surface3Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
+                        <Border CornerRadius="10" Background="{DynamicResource Surface3Brush}" />
+                        <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource Text2Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border CornerRadius="10" Background="{DynamicResource Surface3Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
                             <Image Source="{Binding Icon}" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Border>
                     </Grid>
                     <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center" HorizontalAlignment="Left">
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" />
-                        <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" HorizontalAlignment="Left" />
+                        <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource Text3Brush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" HorizontalAlignment="Left" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Style="{StaticResource Chip}" Padding="7,2" Margin="0,0,6,0" Background="{StaticResource GoodSoftBrush}" BorderThickness="0"
+                        <Border Style="{StaticResource Chip}" Padding="7,2" Margin="0,0,6,0" Background="{DynamicResource GoodSoftBrush}" BorderThickness="0"
                                 Visibility="{Binding AlreadyAdded, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="Has profile" FontSize="10.5" Foreground="{StaticResource GoodBrush}" />
+                            <TextBlock Text="Has profile" FontSize="10.5" Foreground="{DynamicResource GoodBrush}" />
                         </Border>
                         <Border Style="{StaticResource Chip}" Padding="7,2">
-                            <TextBlock Text="{Binding Source}" FontSize="10.5" Foreground="{StaticResource Text2Brush}" />
+                            <TextBlock Text="{Binding Source}" FontSize="10.5" Foreground="{DynamicResource Text2Brush}" />
                         </Border>
                     </StackPanel>
                 </Grid>
@@ -36,8 +36,8 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Background="{StaticResource OverlayBrush}">
-        <Border Width="680" Height="620" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource Card}" Padding="26" Background="#F7141821">
+    <Grid Background="{DynamicResource OverlayBrush}">
+        <Border Width="680" Height="620" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource Card}" Padding="26" Background="{DynamicResource SurfaceBrush}">
             <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="6" Opacity="0.6" /></Border.Effect>
             <DockPanel>
                 <Grid DockPanel.Dock="Top">
@@ -77,15 +77,15 @@
                             <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding IsInstalledTab}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Installed games" />
-                                    <TextBlock Text=" ···" Foreground="{StaticResource AccentBrush}" Visibility="{Binding IsScanning, Converter={StaticResource BoolVis}}" />
+                                    <TextBlock Text=" ···" Foreground="{DynamicResource AccentBrush}" Visibility="{Binding IsScanning, Converter={StaticResource BoolVis}}" />
                                 </StackPanel>
                             </RadioButton>
                         </StackPanel>
                     </Border>
                     <Grid Grid.Column="1" Margin="12,0,0,0">
                         <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="32,7,10,7" />
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{StaticResource Text3Brush}" IsHitTestVisible="False" />
-                        <TextBlock Text="Search" Foreground="{StaticResource Text3Brush}" Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource Text3Brush}" IsHitTestVisible="False" />
+                        <TextBlock Text="Search" Foreground="{DynamicResource Text3Brush}" Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
                                    Visibility="{Binding Search, Converter={StaticResource NullVis}, ConverterParameter=invert}" />
                     </Grid>
                 </Grid>

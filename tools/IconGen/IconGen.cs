@@ -24,29 +24,23 @@ Bitmap Render(int size)
     var rect = new RectangleF(pad, pad, s - 2 * pad, s - 2 * pad);
     float r = s * 0.24f;
     using var path = Rounded(rect, r);
-    using (var bg = new LinearGradientBrush(new PointF(rect.Left, rect.Top), new PointF(rect.Right, rect.Bottom),
-               Color.FromArgb(255, 124, 92, 255), Color.FromArgb(255, 34, 211, 238)))
+    using (var bg = new SolidBrush(Color.FromArgb(255, 46, 57, 95)))
         g.FillPath(bg, path);
-
-    // soft top highlight
-    using (var hl = new LinearGradientBrush(new PointF(0, rect.Top), new PointF(0, rect.Top + rect.Height * 0.6f),
-               Color.FromArgb(60, 255, 255, 255), Color.FromArgb(0, 255, 255, 255)))
-        g.FillPath(hl, path);
 
     // contrast disc: ring + left half filled
     float cr = s * 0.25f;
     float cx = s / 2f, cy = s / 2f;
     float stroke = Math.Max(1.5f, s * 0.075f);
     var disc = new RectangleF(cx - cr, cy - cr, 2 * cr, 2 * cr);
-    using (var fill = new SolidBrush(Color.White)) g.FillPie(fill, disc.X, disc.Y, disc.Width, disc.Height, 90, 180);
-    using (var pen = new Pen(Color.White, stroke)) g.DrawEllipse(pen, disc);
+    using (var fill = new SolidBrush(Color.FromArgb(255, 148, 163, 250))) g.FillPie(fill, disc.X, disc.Y, disc.Width, disc.Height, 90, 180);
+    using (var pen = new Pen(Color.FromArgb(255, 148, 163, 250), stroke)) g.DrawArc(pen, disc, 28, 304);
 
     // small spark dot (switch indicator)
     if (size >= 32)
     {
         float d = s * 0.11f;
-        using var dot = new SolidBrush(Color.FromArgb(255, 255, 255, 255));
-        g.FillEllipse(dot, rect.Right - d * 2.1f, rect.Top + d * 1.1f, d, d);
+        using var dot = new SolidBrush(Color.FromArgb(255, 237, 157, 104));
+        g.FillEllipse(dot, cx + cr - d / 2, cy - d / 2, d, d);
     }
     return bmp;
 }

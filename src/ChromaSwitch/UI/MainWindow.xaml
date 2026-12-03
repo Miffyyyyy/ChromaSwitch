@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:ChromaSwitch.UI.Views"
         Title="ChromaSwitch" Width="1220" Height="800" MinWidth="980" MinHeight="640"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource Bg0Brush}"
-        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" FontSize="13"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg0Brush}"
+        FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource TextBrush}" FontSize="13"
         TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True"
         Icon="pack://application:,,,/Assets/ChromaSwitch.ico">
     <WindowChrome.WindowChrome>
@@ -13,29 +13,30 @@
 
     <Grid x:Name="Root">
         <!-- ambient glows -->
-        <Rectangle Fill="{StaticResource WindowGlow}" IsHitTestVisible="False" />
-        <Rectangle Fill="{StaticResource WindowGlow2}" IsHitTestVisible="False" />
+
+
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="248" />
+                <ColumnDefinition Width="228" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- ═════════════ Sidebar ═════════════ -->
-            <Border Background="#990E1117" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="0,0,1,0">
-                <DockPanel Margin="16,0,16,16">
+            <Border Background="{DynamicResource Bg1Brush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="12,0,12,16">
                     <!-- Logo (sits in the caption area) -->
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="64" VerticalAlignment="Center">
                         <Image Source="pack://application:,,,/Assets/logo.png" Width="30" Height="30" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="ChromaSwitch" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock Text="by aizy_lazy" FontSize="11" Foreground="{StaticResource Text3Brush}" />
+                        <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="ChromaSwitch" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold" />
                         </StackPanel>
+                        <Button WindowChrome.IsHitTestVisibleInChrome="True" x:Name="ThemeButton" Style="{StaticResource IconButton}" Click="Theme_Click" Margin="4,0,0,0"
+                                ToolTip="Switch light / dark mode" AutomationProperties.Name="Switch light or dark mode" />
                     </StackPanel>
 
                     <!-- Status card -->
-                    <Border DockPanel.Dock="Top" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
                             CornerRadius="12" Padding="12,10" Margin="0,4,0,18">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -64,7 +65,7 @@
                                 <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}" />
                             </Grid>
                             <StackPanel Grid.Column="1" Margin="10,0,8,0">
-                                <TextBlock Text="Auto-switching" FontSize="11" Foreground="{StaticResource Text3Brush}" />
+                                <TextBlock Text="Auto-switching" FontSize="11" Foreground="{DynamicResource Text3Brush}" />
                                 <TextBlock Text="{Binding StatusText}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" />
                             </StackPanel>
                             <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoSwitch}" ToolTip="Automatically switch profiles when games are focused" />
@@ -89,22 +90,22 @@
                                 <ImageBrush ImageSource="pack://application:,,,/Assets/author.jpg" Stretch="UniformToFill" />
                             </Ellipse.Fill>
                         </Ellipse>
-                        <TextBlock Text="made with ♥ by " FontSize="11" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center" />
-                        <TextBlock Text="aizy_lazy" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentGradientH}" VerticalAlignment="Center" />
+                        <TextBlock Text="made with ♥ by " FontSize="11" Foreground="{DynamicResource Text3Brush}" VerticalAlignment="Center" />
+                        <TextBlock Text="aizy_lazy" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button DockPanel.Dock="Bottom" Command="{Binding StarCommand}" Margin="0,0,0,10" Padding="12,8" HorizontalContentAlignment="Center"
                             ToolTip="github.com/Miffyyyyy/ChromaSwitch">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="★" FontSize="13" Foreground="{StaticResource WarnBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="★" FontSize="13" Foreground="{DynamicResource WarnBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Text="Star on GitHub" FontWeight="SemiBold" />
                         </StackPanel>
                     </Button>
-                    <Border DockPanel.Dock="Bottom" Background="{StaticResource BadSoftBrush}" CornerRadius="10" Padding="12,8" Margin="0,0,0,8"
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource BadSoftBrush}" CornerRadius="10" Padding="12,8" Margin="0,0,0,8"
                             ToolTip="Screen looks wrong? This shortcut resets every monitor to neutral colors instantly.">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Left" Text="Panic reset" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BadBrush}" VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Left" Text="Panic reset" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BadBrush}" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding SettingsVm.PanicShort, Mode=OneWay}" FontSize="11" FontFamily="{StaticResource MonoFont}"
-                                       Foreground="{StaticResource Text2Brush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                       Foreground="{DynamicResource Text2Brush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                     </Border>
 
@@ -132,7 +133,7 @@
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="16" Margin="0,0,12,0" />
                                     <TextBlock Text="System &amp; GPU" />
                                 </StackPanel>
-                                <Ellipse Width="7" Height="7" Fill="{StaticResource WarnBrush}" HorizontalAlignment="Right" Margin="0,0,-60,0"
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource WarnBrush}" HorizontalAlignment="Right" Margin="0,0,-60,0"
                                          Visibility="{Binding Banner, Converter={StaticResource NullVis}}" />
                             </Grid>
                         </RadioButton>
@@ -202,8 +203,8 @@
         <v:AddGameOverlay DataContext="{Binding AddGame}" Visibility="{Binding IsOpen, Converter={StaticResource BoolVis}}" />
 
         <!-- ═════════════ Welcome overlay ═════════════ -->
-        <Grid Visibility="{Binding ShowWelcome, Converter={StaticResource BoolVis}}" Background="{StaticResource OverlayBrush}">
-            <Border Width="620" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource Card}" Padding="32" Background="#F2141821">
+        <Grid Visibility="{Binding ShowWelcome, Converter={StaticResource BoolVis}}" Background="{DynamicResource OverlayBrush}">
+            <Border Width="620" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource Card}" Padding="32" Background="{DynamicResource SurfaceBrush}">
                 <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="6" Opacity="0.6" /></Border.Effect>
                 <StackPanel>
                     <Image Source="pack://application:,,,/Assets/logo.png" Width="56" Height="56" HorizontalAlignment="Left" />
@@ -238,7 +239,7 @@
                         <Button Content="Maybe later" Style="{StaticResource GhostButton}" Command="{Binding CloseWelcomeCommand}" Margin="0,0,8,0" />
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding WelcomeAddGameCommand}" Padding="18,9">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Margin="0,0,8,0" Foreground="White" />
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Margin="0,0,8,0" Foreground="{DynamicResource OnAccentBrush}" />
                                 <TextBlock Text="Add a game or app" />
                             </StackPanel>
                         </Button>
@@ -248,8 +249,8 @@
         </Grid>
 
         <!-- ═════════════ Dialog overlay ═════════════ -->
-        <Grid DataContext="{Binding Dialog}" Visibility="{Binding IsOpen, Converter={StaticResource BoolVis}}" Background="{StaticResource OverlayBrush}">
-            <Border Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource Card}" Padding="26" Background="#F2141821">
+        <Grid DataContext="{Binding Dialog}" Visibility="{Binding IsOpen, Converter={StaticResource BoolVis}}" Background="{DynamicResource OverlayBrush}">
+            <Border Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource Card}" Padding="26" Background="{DynamicResource SurfaceBrush}">
                 <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="6" Opacity="0.6" /></Border.Effect>
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" FontSize="18" />
@@ -276,11 +277,11 @@
 
         <!-- ═════════════ Toast ═════════════ -->
         <Border x:Name="Toast" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="248,0,0,26" MaxWidth="620"
-                Background="#F21E2330" BorderBrush="{StaticResource StrokeStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="16,11"
+                Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="16,11"
                 IsHitTestVisible="False" Opacity="0">
             <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.55" /></Border.Effect>
             <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Foreground="{StaticResource Accent2Brush}" Margin="0,0,10,0" VerticalAlignment="Top" />
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Foreground="{DynamicResource Accent2Brush}" Margin="0,0,10,0" VerticalAlignment="Top" />
                 <TextBlock Text="{Binding ToastText}" TextWrapping="Wrap" MaxWidth="560" />
             </StackPanel>
         </Border>

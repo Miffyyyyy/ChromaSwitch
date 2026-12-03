@@ -8,11 +8,11 @@
                     <Image Source="pack://application:,,,/Assets/logo.png" Width="84" Height="84" HorizontalAlignment="Left" />
                     <TextBlock Text="ChromaSwitch" Style="{StaticResource H1}" FontSize="32" Margin="0,18,0,0" />
                     <TextBlock Text="Every game, its own colors." Style="{StaticResource Sub}" FontSize="15" Margin="0,4,0,0" />
-                    <TextBlock Style="{StaticResource Sub}" Margin="0,14,0,0" Foreground="{StaticResource Text3Brush}">
+                    <TextBlock Style="{StaticResource Sub}" Margin="0,14,0,0" Foreground="{DynamicResource Text3Brush}">
                         <Run Text="Version" /> <Run Text="{Binding SystemVm.Version, Mode=OneWay}" /> <Run Text=" ·  MIT License" />
                     </TextBlock>
 
-                    <Border Height="1" Background="{StaticResource StrokeBrush}" Margin="0,24" />
+                    <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,24" />
 
                     <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -27,7 +27,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Cursor="Hand" ToolTip="github.com/Miffyyyyy" MouseLeftButtonUp="Author_Click" Background="Transparent">
                         <Grid Width="56" Height="56">
-                            <Ellipse Fill="{StaticResource AccentGradient}" />
+                            <Ellipse Fill="{DynamicResource AccentBrush}" />
                             <Ellipse Margin="2.5">
                                 <Ellipse.Fill>
                                     <ImageBrush ImageSource="pack://application:,,,/Assets/author.jpg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
@@ -36,7 +36,7 @@
                         </Grid>
                         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Made by Aizy" FontSize="15" FontWeight="SemiBold" />
-                            <TextBlock Text="@aizy_lazy" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentGradientH}" />
+                            <TextBlock Text="@aizy_lazy" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                         </StackPanel>
                     </StackPanel>
                     </DockPanel>

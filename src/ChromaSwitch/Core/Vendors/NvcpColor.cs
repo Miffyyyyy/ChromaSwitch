@@ -38,6 +38,7 @@ public sealed class NvcpColor : IDisposable
     readonly object _gate = new();
     readonly IntPtr _lib, _state;
     readonly SettingFn? _get, _set;
+    readonly InitFn? _init;
     readonly NameFn? _name;
     readonly Dictionary<string, IntPtr> _addresses = new(StringComparer.OrdinalIgnoreCase); // gdi → address
     readonly Dictionary<(int, int), IntPtr> _pool = new(); // reused native address blocks
@@ -57,7 +58,7 @@ public sealed class NvcpColor : IDisposable
 
             T? Get<T>(string name) where T : Delegate =>
                 NativeLibrary.TryGetExport(_lib, name, out var p) ? Marshal.GetDelegateForFunctionPointer<T>(p) : null;
-            var init = Get<InitFn>("NvCplApiInit");
+            var init = _init = Get<InitFn>("NvCplApiInit");
             _get = Get<SettingFn>("NvCplApiGetSetting");
             _set = Get<SettingFn>("NvCplApiSetSetting");
             _name = Get<NameFn>("NvCplApiGetFriendlyNameW"); // optional: without it, mapping relies on the vibrance check
@@ -180,6 +181,12 @@ public sealed class NvcpColor : IDisposable
         {
             lock (_gate)
             {
+                // Ask the NVIDIA service to refresh its display inventory after hot-plug.
+                if (_init != null)
+                {
+                    int result = _init(1, IntPtr.Zero, _lib, 1, _state);
+                    if (result != 0) Logger.Warn($"NVCP inventory refresh returned {result}");
+                }
                 var outputs = Enumerate();
                 var found = new Dictionary<string, Output>(StringComparer.OrdinalIgnoreCase);
 

@@ -2,18 +2,18 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ═════════════ Palette ═════════════ -->
-    <Color x:Key="Bg0Color">#0A0C11</Color>
-    <Color x:Key="Bg1Color">#0E1117</Color>
-    <Color x:Key="SurfaceColor">#141821</Color>
-    <Color x:Key="Surface2Color">#1A1F2A</Color>
-    <Color x:Key="Surface3Color">#232938</Color>
-    <Color x:Key="StrokeColor">#232836</Color>
-    <Color x:Key="StrokeStrongColor">#323A4D</Color>
-    <Color x:Key="TextColor">#ECEFF6</Color>
-    <Color x:Key="Text2Color">#A3ACBF</Color>
-    <Color x:Key="Text3Color">#6B7488</Color>
-    <Color x:Key="AccentColor">#8B7BFF</Color>
-    <Color x:Key="Accent2Color">#22D3EE</Color>
+    <Color x:Key="Bg0Color">#101536</Color>
+    <Color x:Key="Bg1Color">#12183F</Color>
+    <Color x:Key="SurfaceColor">#19224B</Color>
+    <Color x:Key="Surface2Color">#202D59</Color>
+    <Color x:Key="Surface3Color">#293A68</Color>
+    <Color x:Key="StrokeColor">#334571</Color>
+    <Color x:Key="StrokeStrongColor">#4B6190</Color>
+    <Color x:Key="TextColor">#E8F7FF</Color>
+    <Color x:Key="Text2Color">#B2CCE4</Color>
+    <Color x:Key="Text3Color">#8FAAC6</Color>
+    <Color x:Key="AccentColor">#BEEBFF</Color>
+    <Color x:Key="Accent2Color">#86D2F4</Color>
     <Color x:Key="GoodColor">#34D399</Color>
     <Color x:Key="WarnColor">#FBBF24</Color>
     <Color x:Key="BadColor">#F87171</Color>
@@ -35,7 +35,7 @@
     <SolidColorBrush x:Key="WarnBrush" Color="{StaticResource WarnColor}" />
     <SolidColorBrush x:Key="BadBrush" Color="{StaticResource BadColor}" />
     <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoColor}" />
-    <SolidColorBrush x:Key="AccentSoftBrush" Color="#268B7BFF" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#26BEEBFF" />
     <SolidColorBrush x:Key="GoodSoftBrush" Color="#2234D399" />
     <SolidColorBrush x:Key="WarnSoftBrush" Color="#22FBBF24" />
     <SolidColorBrush x:Key="BadSoftBrush" Color="#22F87171" />
@@ -45,36 +45,6 @@
     <SolidColorBrush x:Key="GreenChannelBrush" Color="#4ADE80" />
     <SolidColorBrush x:Key="BlueChannelBrush" Color="#60A5FA" />
 
-    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#7C5CFF" Offset="0" />
-        <GradientStop Color="#22D3EE" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="AccentGradientH" StartPoint="0,0.5" EndPoint="1,0.5">
-        <GradientStop Color="#7C5CFF" Offset="0" />
-        <GradientStop Color="#22D3EE" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="HueGradient" StartPoint="0,0.5" EndPoint="1,0.5">
-        <GradientStop Color="#FF4D4D" Offset="0" />
-        <GradientStop Color="#FFD84D" Offset="0.17" />
-        <GradientStop Color="#4DFF6A" Offset="0.33" />
-        <GradientStop Color="#4DF0FF" Offset="0.5" />
-        <GradientStop Color="#4D6BFF" Offset="0.67" />
-        <GradientStop Color="#E04DFF" Offset="0.83" />
-        <GradientStop Color="#FF4D4D" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="VibranceGradient" StartPoint="0,0.5" EndPoint="1,0.5">
-        <GradientStop Color="#7A7F8C" Offset="0" />
-        <GradientStop Color="#B06AFF" Offset="0.6" />
-        <GradientStop Color="#FF4FD8" Offset="1" />
-    </LinearGradientBrush>
-    <RadialGradientBrush x:Key="WindowGlow" Center="0.15,0" GradientOrigin="0.15,0" RadiusX="0.9" RadiusY="0.7">
-        <GradientStop Color="#1F7C5CFF" Offset="0" />
-        <GradientStop Color="#007C5CFF" Offset="1" />
-    </RadialGradientBrush>
-    <RadialGradientBrush x:Key="WindowGlow2" Center="1,1" GradientOrigin="1,1" RadiusX="0.7" RadiusY="0.6">
-        <GradientStop Color="#1422D3EE" Offset="0" />
-        <GradientStop Color="#0022D3EE" Offset="1" />
-    </RadialGradientBrush>
 
     <!-- ═════════════ Typography ═════════════ -->
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
@@ -92,34 +62,34 @@
         <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
         <Setter Property="FontSize" Value="26" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style x:Key="Label" TargetType="TextBlock">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="Sub" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource Text2Brush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text2Brush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="Caption" TargetType="TextBlock">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Text3Brush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text3Brush}" />
     </Style>
 
     <!-- ═════════════ Cards ═════════════ -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="Padding" Value="20" />
@@ -128,22 +98,22 @@
     <DataTemplate x:Key="ColorModeBadge">
         <Border x:Name="B" CornerRadius="8" Padding="9,4" Background="#1A8A93A6" ToolTip="{Binding ColorModeTip}" HorizontalAlignment="Left">
             <StackPanel Orientation="Horizontal">
-                <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{StaticResource Text3Brush}" VerticalAlignment="Center" Margin="0,0,7,0" />
-                <TextBlock x:Name="T" Text="{Binding ColorModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" />
+                <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{DynamicResource Text3Brush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                <TextBlock x:Name="T" Text="{Binding ColorModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Text2Brush}" VerticalAlignment="Center" />
             </StackPanel>
         </Border>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding NvidiaMode}" Value="True">
-                <Setter TargetName="B" Property="Background" Value="{StaticResource GoodSoftBrush}" />
-                <Setter TargetName="Dot" Property="Fill" Value="{StaticResource GoodBrush}" />
-                <Setter TargetName="T" Property="Foreground" Value="{StaticResource GoodBrush}" />
+                <Setter TargetName="B" Property="Background" Value="{DynamicResource GoodSoftBrush}" />
+                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource GoodBrush}" />
+                <Setter TargetName="T" Property="Foreground" Value="{DynamicResource GoodBrush}" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 
     <Style x:Key="Chip" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}" />
+        <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="10,5" />

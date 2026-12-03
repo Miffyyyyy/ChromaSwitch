@@ -19,7 +19,7 @@ public sealed class AppController : IDisposable
     static readonly HashSet<string> TransientShellClasses = new(StringComparer.Ordinal)
     {
         "MultitaskingViewFrame", "TaskSwitcherWnd", "TaskSwitcherOverlayWnd", "ForegroundStaging", "XamlExplorerHostIslandWindow",
-        "Windows.UI.Core.CoreWindow", "NotifyIconOverflowWindow", "TopLevelWindowForOverflowXamlIsland",
+        "NotifyIconOverflowWindow", "TopLevelWindowForOverflowXamlIsland",
     };
 
     readonly Dispatcher _dispatcher;
@@ -34,6 +34,12 @@ public sealed class AppController : IDisposable
     ProcessIdentity? _fgProcess;
     string? _fgGdi;
     readonly Dictionary<Guid, string> _lastGdiForProfile = [];
+    readonly EditorColors _editorColors = new();
+    string? _previewDisplayId;
+    string? _manualGdi;
+
+    bool _editorChanged;
+    public void SetEditor(Profile? profile) => _editorChanged |= _editorColors.Select(profile);
     bool _disposed;
 
     public SettingsStore Store { get; }
@@ -127,7 +133,12 @@ public sealed class AppController : IDisposable
 
     void OnForegroundChanged(IntPtr hwnd, bool evaluate = true)
     {
-        if (hwnd == IntPtr.Zero) return;
+        if (hwnd == IntPtr.Zero)
+        {
+            _fgHwnd = IntPtr.Zero; _fgProcess = null; _fgGdi = null;
+            if (evaluate) Evaluate(animate: true);
+            return;
+        }
         var cls = new StringBuilder(128);
         Native.GetClassName(hwnd, cls, cls.Capacity);
         if (TransientShellClasses.Contains(cls.ToString())) return; // Alt-Tab, Start, overflow… keep current state
@@ -185,30 +196,18 @@ public sealed class AppController : IDisposable
         else if (ManualOverride is Guid id && Settings.Profiles.FirstOrDefault(p => p.Id == id) is { } manual)
         {
             active = manual;
-            activeGdi = _fgGdi;
+            activeGdi = ResolveRunningMonitor(manual) ?? _manualGdi;
             mode = SwitchMode.Manual;
         }
         else if (Settings.AutoSwitch)
         {
             mode = SwitchMode.Auto;
-            if (_fgProcess != null && FindMatch(_fgProcess, focusedOnly: false) is { } focused)
+            active = SwitchingPolicy.Automatic(Settings.Profiles, _fgProcess, _processes.Running);
+            if (active != null)
             {
-                active = focused;
-                activeGdi = _fgGdi;
-                if (activeGdi != null) _lastGdiForProfile[focused.Id] = activeGdi;
-            }
-            else
-            {
-                foreach (var p in Settings.Profiles)
-                {
-                    if (p.IsDefault || !p.Enabled || p.Activation != ActivationMode.Running || p.Rules.Count == 0) continue;
-                    if (_processes.Running.Any(proc => RuleMatcher.Matches(p, proc)))
-                    {
-                        active = p;
-                        _lastGdiForProfile.TryGetValue(p.Id, out activeGdi);
-                        break;
-                    }
-                }
+                activeGdi = _fgProcess != null && RuleMatcher.Matches(active, _fgProcess)
+                    ? _fgGdi : ResolveRunningMonitor(active);
+                if (activeGdi != null) _lastGdiForProfile[active.Id] = activeGdi;
             }
         }
         else mode = SwitchMode.Paused;
@@ -220,9 +219,11 @@ public sealed class AppController : IDisposable
         if (PreviewProfile != null && !PanicActive)
         {
             active = PreviewProfile;
-            activeGdi = _fgGdi;
+            activeGdi = DisplayManager.GdiNameForWindow(Native.GetForegroundWindow());
             mode = SwitchMode.Preview;
         }
+
+        if (activeGdi != null && !Engine.States.Any(s => string.Equals(s.Display.GdiName, activeGdi, StringComparison.OrdinalIgnoreCase))) activeGdi = null;
 
         // Each profile picks its own monitors. The Default profile's monitors are ChromaSwitch's;
         // a game/app profile can also borrow others while it's on, and they get their own colors back after.
@@ -232,11 +233,11 @@ public sealed class AppController : IDisposable
             var d = st.Display;
             bool byDefault = CoveredByDefault(d);
             bool byActive = !PanicActive && active != null && !active.IsDefault && Targets(active, d, activeGdi);
-            if (!byDefault && !byActive)
+            if (!byDefault && !byActive && !(PanicActive && _controlled.Contains(d.GdiName)))
             {
                 // Handed back: borrowed monitors get exactly what they had; ones the Default profile let go of keep its look.
                 if (_controlled.Remove(d.GdiName))
-                    Engine.Release(d.GdiName, _borrowed.Remove(d.GdiName, out var own) ? own : def.Color);
+                    Engine.Release(d.GdiName, _borrowed.Remove(d.GdiName, out var own) ? own : ReleasedDesktopColor(def, d.Id));
                 continue;
             }
             if (byDefault) _borrowed.Remove(d.GdiName);
@@ -249,10 +250,10 @@ public sealed class AppController : IDisposable
             }
             _controlled.Add(d.GdiName);
 
-            ColorSettings look = PanicActive ? ColorSettings.Neutral : def.Color;
-            if (byActive) look = active!.Color;
-            else if (active is { IsDefault: true }) look = active.Color;
-            targets[d.GdiName] = look;
+            var colorProfile = active is { IsDefault: false } && Targets(active, d, activeGdi) ? active : def;
+            bool previewColor = mode == SwitchMode.Preview && active?.Id == colorProfile.Id
+                && (_previewDisplayId == null || string.Equals(_previewDisplayId, d.Id, StringComparison.OrdinalIgnoreCase));
+            targets[d.GdiName] = PanicActive ? ColorSettings.Neutral : _editorColors.Resolve(colorProfile, d.Id, previewColor);
         }
         foreach (var gone in _controlled.Where(g => !Engine.States.Any(s => string.Equals(s.Display.GdiName, g, StringComparison.OrdinalIgnoreCase))).ToList())
         {
@@ -286,9 +287,13 @@ public sealed class AppController : IDisposable
     public bool IsControlled(DisplayInfo d) => _evaluated ? _controlled.Contains(d.GdiName) : CoveredByDefault(d);
 
     /// <summary>The Default profile's monitors (main monitor unless the user chose otherwise).</summary>
+    public ColorSettings MainDesktopColor => Engine.States.FirstOrDefault(s => s.Display.IsPrimary) is { } primary
+        ? Settings.Default.ColorFor(primary.Display.Id) : Settings.Default.Color;
+
     public bool CoveredByDefault(DisplayInfo d)
     {
         var def = Settings.Default;
+        if (def.DesktopManagement.TryGetValue(d.Id, out var managed)) return managed;
         return def.Target switch
         {
             MonitorTarget.All => true,
@@ -311,14 +316,36 @@ public sealed class AppController : IDisposable
         get { try { return _borrowed.ToDictionary(k => k.Key, k => k.Value.Clone(), StringComparer.OrdinalIgnoreCase); } catch { return new Dictionary<string, ColorSettings>(); } }
     }
 
-    static bool Targets(Profile p, DisplayInfo d, string? gameGdi) => p.Target switch
+    internal static ColorSettings ReleasedDesktopColor(Profile desktop, string displayId) =>
+        desktop.DesktopManagement.TryGetValue(displayId, out var enabled) && !enabled
+            ? ColorSettings.Neutral : desktop.ColorFor(displayId);
+
+    internal static ColorSettings DesktopOrGameColor(Profile desktop, Profile? active, DisplayInfo display, string? gameDisplay, bool reset)
     {
-        MonitorTarget.All => true,
-        MonitorTarget.Main => d.IsPrimary,
-        MonitorTarget.GameMonitor => gameGdi == null ? d.IsPrimary : string.Equals(d.GdiName, gameGdi, StringComparison.OrdinalIgnoreCase),
-        MonitorTarget.Selected => p.MonitorIds.Count == 0 || p.MonitorIds.Contains(d.Id, StringComparer.OrdinalIgnoreCase),
-        _ => true,
-    };
+        if (reset) return ColorSettings.Neutral;
+        if (active is { IsDefault: false } && Targets(active, display, gameDisplay)) return active.Color;
+        return desktop.ColorFor(display.Id);
+    }
+
+    internal static bool Targets(Profile p, DisplayInfo d, string? gameGdi) => SwitchingPolicy.Targets(p, d, gameGdi);
+
+    string? ResolveRunningMonitor(Profile profile)
+    {
+        var pids = _processes.Running.Where(p => RuleMatcher.Matches(profile, p)).Select(p => p.Pid).ToHashSet();
+        string? found = null;
+        Native.EnumWindows((hwnd, _) =>
+        {
+            Native.GetWindowThreadProcessId(hwnd, out var pid);
+            if (!RunningApps.IsAppWindow(hwnd)) return true;
+            if (!pids.Contains(pid) && (pids.Count > 0 || ProcessInfo.FromWindow(hwnd) is not { } process || !RuleMatcher.Matches(profile, process))) return true;
+            found = DisplayManager.GdiNameForWindow(hwnd);
+            return found == null;
+        }, IntPtr.Zero);
+        if (found != null) return found;
+        return _lastGdiForProfile.TryGetValue(profile.Id, out var remembered)
+            && Engine.States.Any(s => string.Equals(s.Display.GdiName, remembered, StringComparison.OrdinalIgnoreCase))
+            ? remembered : null;
+    }
 
     public string StatusText => Mode switch
     {
@@ -333,11 +360,14 @@ public sealed class AppController : IDisposable
     // ───────────────────────── public actions ─────────────────────────
 
     /// <summary>Live preview of a profile being edited (null = stop previewing).</summary>
-    public void SetPreview(Profile? profile)
+    public void SetPreview(Profile? profile, string? displayId = null)
     {
-        if (ReferenceEquals(PreviewProfile, profile)) return;
+        if (ReferenceEquals(PreviewProfile, profile) && _previewDisplayId == displayId && !_editorChanged) return;
+        _editorChanged = false;
         PreviewProfile = profile;
-        if (profile != null) PanicActive = false;
+        _previewDisplayId = displayId;
+        // Preview must not silently cancel an emergency reset.
+        OnForegroundChanged(Native.GetForegroundWindow(), evaluate: false);
         Evaluate(animate: true);
     }
 
@@ -347,6 +377,7 @@ public sealed class AppController : IDisposable
         Store.Save();
         if (structural)
         {
+            if (!profile.Enabled && ManualOverride == profile.Id) ManualOverride = null;
             RuleMatcher.InvalidateFolderCache();
             UpdateProcessWatcher();
             RegisterHotkeys();
@@ -360,7 +391,8 @@ public sealed class AppController : IDisposable
         RuleMatcher.InvalidateFolderCache();
         UpdateProcessWatcher();
         RegisterHotkeys();
-        if (ManualOverride is Guid id && Settings.Profiles.All(p => p.Id != id)) ManualOverride = null;
+        if (ManualOverride is Guid id && Settings.Profiles.All(p => p.Id != id || !p.Enabled)) ManualOverride = null;
+        if (PreviewProfile != null && Settings.Profiles.All(p => p.Id != PreviewProfile.Id)) PreviewProfile = null;
         Evaluate(animate: true);
         UpdateTray();
     }
@@ -392,6 +424,8 @@ public sealed class AppController : IDisposable
     {
         PanicActive = false;
         ManualOverride = id;
+        _manualGdi = _fgGdi;
+        PreviewProfile = null;
         Evaluate(animate: true);
         UpdateTray();
     }
@@ -442,7 +476,7 @@ public sealed class AppController : IDisposable
     public void Panic()
     {
         PanicActive = !PanicActive;
-        if (PanicActive) ManualOverride = null;
+        if (PanicActive) { ManualOverride = null; PreviewProfile = null; }
         Evaluate(animate: false, force: true);
         OsdRequested?.Invoke(PanicActive ? "Colors reset to neutral" : "Colors restored",
             PanicActive ? "Press the reset hotkey again to restore" : "Back to your profiles", _fgGdi);
@@ -584,13 +618,41 @@ public sealed class AppController : IDisposable
 
     void OnSystemDisplayChanged(object? s, EventArgs e) => _dispatcher.BeginInvoke(() => { _displayDebounce.Stop(); _displayDebounce.Start(); });
 
-    void OnDisplaysChanged()
+    int _displayRefreshGeneration;
+
+    async void OnDisplaysChanged()
     {
+        if (_disposed) return;
+        int generation = ++_displayRefreshGeneration;
         Logger.Info("Display configuration changed — re-applying");
+        var before = Engine.States.ToDictionary(s => s.Display.GdiName, s => s.Display.Id, StringComparer.OrdinalIgnoreCase);
         Engine.RefreshDisplays();
+        foreach (var st in Engine.States)
+            if (before.TryGetValue(st.Display.GdiName, out var oldId) && !string.Equals(oldId, st.Display.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                _controlled.Remove(st.Display.GdiName);
+                _borrowed.Remove(st.Display.GdiName);
+            }
+        foreach (var (profileId, oldGdi) in _lastGdiForProfile.ToList())
+        {
+            var stableId = before.GetValueOrDefault(oldGdi);
+            var current = Engine.States.FirstOrDefault(s => string.Equals(s.Display.Id, stableId, StringComparison.OrdinalIgnoreCase));
+            if (current == null) _lastGdiForProfile.Remove(profileId);
+            else _lastGdiForProfile[profileId] = current.Display.GdiName;
+        }
         _fgGdi = DisplayManager.GdiNameForWindow(_fgHwnd);
         Evaluate(animate: false, force: true);
         StatusChanged?.Invoke();
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            if (Engine.Nvcp == null || !Engine.States.Any(s => s.NativeVibrance && s.Vendor == Engine.Nvidia && !s.Display.IsHdr && !s.NvcpGamma)) break;
+            await Task.Delay(2000);
+            if (_disposed || generation != _displayRefreshGeneration) return;
+            Logger.Info($"Retrying NVIDIA monitor discovery ({attempt + 1}/3)");
+            Engine.RefreshDisplays();
+            Evaluate(animate: false, force: true);
+            StatusChanged?.Invoke();
+        }
     }
 
     void OnPowerModeChanged(object? s, PowerModeChangedEventArgs e)
@@ -670,8 +732,8 @@ public sealed class AppController : IDisposable
             // Borrowed monitors get their own colors back; the rest get the exit look.
             foreach (var (gdi, own) in _borrowed.ToList()) { Engine.Release(gdi, own); _controlled.Remove(gdi); }
             _borrowed.Clear();
-            var look = Settings.OnExit == ExitBehavior.ResetNeutral ? ColorSettings.Neutral : Settings.Default.Color;
-            var targets = Engine.States.ToDictionary(s => s.Display.GdiName, _ => look, StringComparer.OrdinalIgnoreCase);
+            var targets = Engine.States.ToDictionary(s => s.Display.GdiName,
+                s => Settings.OnExit == ExitBehavior.ResetNeutral ? ColorSettings.Neutral : Settings.Default.ColorFor(s.Display.Id), StringComparer.OrdinalIgnoreCase);
             Engine.SetTargets(targets, animate: false, force: true);
             Logger.Info($"Exit: applied {(Settings.OnExit == ExitBehavior.ResetNeutral ? "neutral" : "Default")} colors");
         }

@@ -17,10 +17,16 @@ public sealed class MonitorChoice : ObservableObject
     public string Id { get; }
     public string Label { get; }
     public string Detail { get; }
+    public DisplayInfo Display { get; }
+    public string DisplayCaption => Display.IsPrimary ? $"Display {Display.DisplayNumber} · Main" : $"Display {Display.DisplayNumber}";
+    public bool IsEditing => _owner.SelectedDisplayId == Id;
+    public void Select() => _owner.SelectDisplay(Id);
+    public void RefreshTab() => Raise(nameof(IsEditing));
 
     public MonitorChoice(ProfileViewModel owner, DisplayInfo d, bool selected)
     {
         _owner = owner;
+        Display = d;
         Id = d.Id;
         Label = $"{d.DisplayNumber}  {d.Label}";
         Detail = d.AdapterName + (d.IsPrimary ? " · Primary" : "") + (d.IsHdr ? " · HDR" : "");
@@ -36,14 +42,14 @@ public sealed class MonitorChoice : ObservableObject
 
 public sealed class ProfileViewModel : ObservableObject
 {
-    static readonly (MColor a, MColor b)[] TilePalettes =
+    static readonly MColor[] TileColors =
     [
-        (MColor.FromRgb(0x7C, 0x5C, 0xFF), MColor.FromRgb(0x22, 0xD3, 0xEE)),
-        (MColor.FromRgb(0xFF, 0x5C, 0x7A), MColor.FromRgb(0xFF, 0xB0, 0x4D)),
-        (MColor.FromRgb(0x34, 0xD3, 0x99), MColor.FromRgb(0x22, 0x8B, 0xEE)),
-        (MColor.FromRgb(0xE0, 0x4D, 0xFF), MColor.FromRgb(0x5C, 0x6B, 0xFF)),
-        (MColor.FromRgb(0xFF, 0x8A, 0x4D), MColor.FromRgb(0xFF, 0x4D, 0xA6)),
-        (MColor.FromRgb(0x4D, 0xC3, 0xFF), MColor.FromRgb(0x4D, 0xFF, 0xB8)),
+        MColor.FromRgb(0x3D, 0x43, 0x5F),
+        MColor.FromRgb(0x3D, 0x43, 0x5F),
+        MColor.FromRgb(0x3D, 0x43, 0x5F),
+        MColor.FromRgb(0x3D, 0x43, 0x5F),
+        MColor.FromRgb(0x3D, 0x43, 0x5F),
+        MColor.FromRgb(0x3D, 0x43, 0x5F),
     ];
 
     readonly MainViewModel _main;
@@ -69,8 +75,8 @@ public sealed class ProfileViewModel : ObservableObject
         AddRunningCommand = new RelayCommand(() => _main.AddGame.Open(this));
         ApplyTemplateCommand = new RelayCommand(p => { if (p is ColorTemplate t) ApplyColor(t.Create(), $"Applied “{t.Name}”"); });
         ResetColorCommand = new RelayCommand(() => ApplyColor(ColorSettings.Neutral, "Reset to driver defaults"));
-        CopyDefaultCommand = new RelayCommand(() => ApplyColor(C.Settings.Default.Color.Clone(), "Copied colors from Default"), () => !IsDefault);
-        RevertCommand = new RelayCommand(() => ApplyColor(_snapshot.Clone(), "Reverted unsaved look"), () => !Model.Color.SameAs(_snapshot));
+        CopyDefaultCommand = new RelayCommand(() => ApplyColor(C.MainDesktopColor.Clone(), "Copied colors from Default"), () => !IsDefault);
+        RevertCommand = new RelayCommand(() => ApplyColor(_snapshot.Clone(), "Reverted unsaved look"), () => !Color.SameAs(_snapshot));
         ClearHotkeyCommand = new RelayCommand(() => Hotkey = null);
     }
 
@@ -116,8 +122,8 @@ public sealed class ProfileViewModel : ObservableObject
         {
             int h = 0;
             foreach (var ch in Model.Id.ToString()) h = h * 31 + ch;
-            var (a, b) = TilePalettes[Math.Abs(h) % TilePalettes.Length];
-            var brush = new LinearGradientBrush(a, b, 45);
+            var color = TileColors[(int)((uint)h % TileColors.Length)];
+            var brush = new SolidColorBrush(color);
             brush.Freeze();
             return brush;
         }
@@ -127,7 +133,7 @@ public sealed class ProfileViewModel : ObservableObject
     {
         get
         {
-            if (IsDefault) return C.Engine.States.Count < 2 ? "Desktop & everything else" : $"Desktop · {MonitorShort}";
+            if (IsDefault) return "Desktop colors";
             if (!Model.Enabled) return "Disabled";
             if (Model.Rules.Count == 0) return "No apps assigned yet";
             var first = Model.Rules.FirstOrDefault(r => r.Kind == RuleKind.ExeName)?.Value ?? Path.GetFileName(Model.Rules[0].Value);
@@ -141,9 +147,38 @@ public sealed class ProfileViewModel : ObservableObject
     public bool IsActive { get => _isActive; set => Set(ref _isActive, value); }
 
     // ───────────── color editing ─────────────
-    public ColorSettings Color => Model.Color;
+    string? _editDisplay;
+    public ColorSettings Color => _editDisplay == null ? Model.Color : Model.ColorFor(_editDisplay);
+    internal string? SelectedDisplayId => _editDisplay;
+    public bool ManageMonitor
+    {
+        get => !IsDefault || Monitors.FirstOrDefault(m => m.Id == _editDisplay) is { } monitor && C.CoveredByDefault(monitor.Display);
+        set
+        {
+            if (!IsDefault || _editDisplay == null || value == ManageMonitor) return;
+            Model.DesktopManagement[_editDisplay] = value;
+            C.ProfileEdited(Model, structural: true);
+            Raise(nameof(ManageMonitor));
+        }
+    }
+
+    internal void SelectDisplay(string? id)
+    {
+        if (!IsDefault) return;
+        if (string.Equals(_editDisplay, id, StringComparison.OrdinalIgnoreCase)) return;
+        _editDisplay = id;
+        if (id != null) Model.MonitorColors.TryAdd(id, Model.Color.Clone());
+        TakeSnapshot();
+        _version++;
+        RaiseColor();
+        Raise(nameof(Color));
+        Raise(nameof(ManageMonitor));
+        foreach (var monitor in Monitors) monitor.RefreshTab();
+        if (ReferenceEquals(_main.Selected, this)) _main.RefreshPreview();
+    }
+
     public int ColorVersion => _version;
-    public string ColorSummary => Model.Color.Describe();
+    public string ColorSummary => Color.Describe();
 
     /// <summary>0 = all channels, 1 = red, 2 = green, 3 = blue.</summary>
     public int Channel
@@ -157,18 +192,18 @@ public sealed class ProfileViewModel : ObservableObject
     public bool ChannelGreen { get => _channel == 2; set { if (value) Channel = 2; } }
     public bool ChannelBlue { get => _channel == 3; set { if (value) Channel = 3; } }
 
-    ChannelValues Primary => _channel switch { 2 => Model.Color.Green, 3 => Model.Color.Blue, _ => Model.Color.Red };
-    IEnumerable<ChannelValues> Editing => _channel == 0 ? [Model.Color.Red, Model.Color.Green, Model.Color.Blue] : [Primary];
+    ChannelValues Primary => _channel switch { 2 => Color.Green, 3 => Color.Blue, _ => Color.Red };
+    IEnumerable<ChannelValues> Editing => _channel == 0 ? [Color.Red, Color.Green, Color.Blue] : [Primary];
 
     public Brush ChannelBrush => _channel switch
     {
         1 => (Brush)Application.Current.FindResource("RedChannelBrush"),
         2 => (Brush)Application.Current.FindResource("GreenChannelBrush"),
         3 => (Brush)Application.Current.FindResource("BlueChannelBrush"),
-        _ => (Brush)Application.Current.FindResource("AccentGradientH"),
+        _ => (Brush)Application.Current.FindResource("AccentBrush"),
     };
 
-    public bool ChannelsDiffer => _channel == 0 && !(Model.Color.Red.SameAs(Model.Color.Green) && Model.Color.Green.SameAs(Model.Color.Blue));
+    public bool ChannelsDiffer => _channel == 0 && !(Color.Red.SameAs(Color.Green) && Color.Green.SameAs(Color.Blue));
 
     public double Brightness
     {
@@ -190,22 +225,22 @@ public sealed class ProfileViewModel : ObservableObject
 
     public double Vibrance
     {
-        get => Model.Color.Vibrance;
-        set { Model.Color.Vibrance = Math.Round(Math.Clamp(value, 0, 100)); ColorEdited(); }
+        get => Color.Vibrance;
+        set { Color.Vibrance = Math.Round(Math.Clamp(value, 0, 100)); ColorEdited(); }
     }
 
     public double Hue
     {
-        get => Model.Color.Hue;
-        set { Model.Color.Hue = (int)Math.Round(Math.Clamp(value, 0, 359)); ColorEdited(); }
+        get => Color.Hue;
+        set { Color.Hue = (int)Math.Round(Math.Clamp(value, 0, 359)); ColorEdited(); }
     }
 
     void ColorEdited()
     {
         _version++;
         RaiseColor();
-        C.ProfileEdited(Model, structural: false);
         _main.MarkEditing(this);
+        C.ProfileEdited(Model, structural: false);
     }
 
     void RaiseColor() => RaiseAll(nameof(Brightness), nameof(Contrast), nameof(Gamma), nameof(Vibrance), nameof(Hue), nameof(ColorVersion),
@@ -214,8 +249,8 @@ public sealed class ProfileViewModel : ObservableObject
     void ApplyColor(ColorSettings s, string toast)
     {
         s.Sanitize();
-        Model.Color.Red = s.Red; Model.Color.Green = s.Green; Model.Color.Blue = s.Blue;
-        Model.Color.Vibrance = s.Vibrance; Model.Color.Hue = s.Hue;
+        Color.Red = s.Red; Color.Green = s.Green; Color.Blue = s.Blue;
+        Color.Vibrance = s.Vibrance; Color.Hue = s.Hue;
         ColorEdited();
         _main.ShowToast(toast);
     }
@@ -284,14 +319,14 @@ public sealed class ProfileViewModel : ObservableObject
     /// <summary>Replaces brightness/contrast/gamma for all channels, keeping vibrance and hue.</summary>
     public void ApplyChannels(ChannelValues r, ChannelValues g, ChannelValues b)
     {
-        Model.Color.Red = r.Clone(); Model.Color.Green = g.Clone(); Model.Color.Blue = b.Clone();
-        Model.Color.Sanitize();
+        Color.Red = r.Clone(); Color.Green = g.Clone(); Color.Blue = b.Clone();
+        Color.Sanitize();
         Channel = 0;
         ColorEdited();
     }
 
     /// <summary>Marks the current values as saved (used for Revert).</summary>
-    public void TakeSnapshot() => _snapshot = Model.Color.Clone();
+    public void TakeSnapshot() => _snapshot = Color.Clone();
 
     // ───────────── activation rules ─────────────
     public ObservableCollection<MatchRule> Rules { get; }
@@ -322,9 +357,9 @@ public sealed class ProfileViewModel : ObservableObject
         }
     }
 
-    public bool ShowMonitorPicker => Model.Target == MonitorTarget.Selected;
+    public bool ShowMonitorPicker => !IsDefault && Model.Target == MonitorTarget.Selected;
     /// <summary>Which monitors this profile colors, at the top of the editor (only with 2+ monitors).</summary>
-    public bool ShowMonitorRow => C.Engine.States.Count > 1;
+    public bool ShowMonitorRow => IsDefault || C.Engine.States.Count > 1;
     public string MonitorRowTip => IsDefault
         ? "Monitors your Default colors go on. Others are left alone so you can set them yourself (e.g. NVIDIA Control Panel)."
         : "Monitors this game/app colors while it's on. A monitor the Default profile doesn't use gets its own colors back after.";
@@ -342,11 +377,12 @@ public sealed class ProfileViewModel : ObservableObject
 
     public void RebuildMonitors(bool force = false)
     {
-        var ids = PickableMonitors.Select(s => s.Display.Id).ToList();
-        if (!force && ids.SequenceEqual(Monitors.Select(m => m.Id))) return;
+        var displays = PickableMonitors.Select(s => s.Display).OrderByDescending(d => d.IsPrimary).ThenBy(d => d.DisplayNumber).ToList();
+        if (!force && displays.Select(d => (d.Id, d.Label, d.IsPrimary, d.GdiName, d.IsHdr, d.AdapterName)).SequenceEqual(Monitors.Select(m => (m.Id, m.Display.Label, m.Display.IsPrimary, m.Display.GdiName, m.Display.IsHdr, m.Display.AdapterName)))) return;
         Monitors.Clear();
-        foreach (var st in PickableMonitors)
-            Monitors.Add(new MonitorChoice(this, st.Display, Model.MonitorIds.Contains(st.Display.Id, StringComparer.OrdinalIgnoreCase)));
+        foreach (var display in displays)
+            Monitors.Add(new MonitorChoice(this, display, Model.MonitorIds.Contains(display.Id, StringComparer.OrdinalIgnoreCase)));
+        SelectDisplay(Monitors.FirstOrDefault(m => m.Id == _editDisplay)?.Id ?? Monitors.FirstOrDefault()?.Id);
         RaiseAll(nameof(MultipleMonitors), nameof(ShowMonitorRow), nameof(ShowMonitorPicker), nameof(Subtitle));
     }
 

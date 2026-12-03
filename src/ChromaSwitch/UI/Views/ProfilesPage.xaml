@@ -3,9 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:ChromaSwitch.UI"
              x:Name="Page">
-    <Grid Margin="28,0,0,0">
+    <Grid Margin="22,0,0,0">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="272" />
+            <ColumnDefinition Width="232" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -13,15 +13,15 @@
         <DockPanel Margin="0,0,0,24">
             <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="Profiles" Style="{StaticResource H1}" ToolTip="When several games match, the one higher in the list wins" />
+                    <TextBlock Text="Profiles" FontSize="23" FontWeight="SemiBold" ToolTip="When several games match, the one higher in the list wins" />
                     
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button x:Name="ListMore" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="More" Click="ListMore_Click" Margin="0,0,4,0" />
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddGameCommand}" Padding="12,7" ToolTip="Add a game or app">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Foreground="White" FontSize="12" Margin="0,0,7,0" />
-                            <TextBlock Text="Add game/app" />
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Foreground="{DynamicResource OnActionBrush}" FontSize="12" Margin="0,0,7,0" />
+                            <TextBlock Text="Add app" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -39,23 +39,23 @@
                             </Grid.ColumnDefinitions>
                             <Grid Width="40" Height="40">
                                 <Border CornerRadius="11" Background="{Binding TileBrush}" Opacity="0.95" />
-                                <Border CornerRadius="11" Background="{StaticResource Surface3Brush}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="17" Foreground="{StaticResource Text2Brush}" />
+                                <Border CornerRadius="11" Background="{DynamicResource Surface3Brush}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="17" Foreground="{DynamicResource Text2Brush}" />
                                 </Border>
                                 <TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="13" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <Border CornerRadius="11" Background="{StaticResource Surface2Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
+                                <Border CornerRadius="11" Background="{DynamicResource Surface2Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
                                     <Image Source="{Binding Icon}" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
                                 </Border>
                             </Grid>
                             <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{StaticResource Text3Brush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource Text3Brush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                             </StackPanel>
-                            <Border Grid.Column="2" CornerRadius="6" Padding="7,3" Background="{StaticResource GoodSoftBrush}" VerticalAlignment="Center"
+                            <Border Grid.Column="2" CornerRadius="6" Padding="7,3" Background="{DynamicResource GoodSoftBrush}" VerticalAlignment="Center"
                                     Visibility="{Binding IsActive, Converter={StaticResource BoolVis}}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="6" Height="6" Fill="{StaticResource GoodBrush}" Margin="0,0,5,0" />
-                                    <TextBlock Text="Active" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource GoodBrush}" />
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource GoodBrush}" Margin="0,0,5,0" />
+                                    <TextBlock Text="Active" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}" />
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -65,19 +65,19 @@
         </DockPanel>
 
         <!-- ═════════════ Editor ═════════════ -->
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,0,28,24" DataContext="{Binding Selected}">
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="20,0,24,24" DataContext="{Binding Selected}">
             <StackPanel MaxWidth="980">
-                <Border CornerRadius="12" Padding="14,10" Margin="0,0,0,14" Background="{StaticResource AccentSoftBrush}"
-                        BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"
+                <Border CornerRadius="12" Padding="14,10" Margin="0,0,0,14" Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                         Visibility="{Binding DataContext.CaptureWaiting, ElementName=Page, Converter={StaticResource BoolVis}}">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding DataContext.CancelCaptureCommand, ElementName=Page}" Padding="12,6" VerticalAlignment="Center" />
-                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE722;" FontSize="18" Foreground="{StaticResource AccentBrush}" Margin="0,0,12,0" />
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE722;" FontSize="18" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Waiting for your shot" FontWeight="SemiBold" />
                             <TextBlock Style="{StaticResource Sub}">
                                 <Run Text="Switch to your game or app and press" />
-                                <Run Text="{Binding DataContext.CaptureKeyText, ElementName=Page, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                                <Run Text="{Binding DataContext.CaptureKeyText, ElementName=Page, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
                             </TextBlock>
                         </StackPanel>
                     </DockPanel>
@@ -92,27 +92,27 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="60" Height="60">
-                            <Border CornerRadius="16" Background="{Binding TileBrush}" />
-                            <Border CornerRadius="16" Background="{StaticResource Surface3Brush}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="26" Foreground="{StaticResource Text2Brush}" />
+                        <Grid Width="44" Height="44">
+                            <Border CornerRadius="12" Background="{Binding TileBrush}" />
+                            <Border CornerRadius="12" Background="{DynamicResource Surface3Brush}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="22" Foreground="{DynamicResource Text2Brush}" />
                             </Border>
                             <TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <Border CornerRadius="16" Background="{StaticResource Surface2Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
-                                <Image Source="{Binding Icon}" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Border CornerRadius="12" Background="{DynamicResource Surface2Brush}" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}">
+                                <Image Source="{Binding Icon}" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality" />
                             </Border>
                         </Grid>
                         <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
                             <TextBox Style="{StaticResource TitleBox}" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True"
                                      IsReadOnly="{Binding IsDefault}" ToolTip="Click to rename" MaxLength="64" Margin="-4,0,0,0" />
                             <WrapPanel Margin="0,4,0,0">
-                                <Border Style="{StaticResource Chip}" Padding="8,3" Margin="0,0,6,0" Visibility="{Binding IsActive, Converter={StaticResource BoolVis}}" Background="{StaticResource GoodSoftBrush}" BorderThickness="0">
-                                    <TextBlock Text="● Active now" FontSize="11" Foreground="{StaticResource GoodBrush}" FontWeight="SemiBold" />
+                                <Border Style="{StaticResource Chip}" Padding="8,3" Margin="0,0,6,0" Visibility="{Binding IsActive, Converter={StaticResource BoolVis}}" Background="{DynamicResource GoodSoftBrush}" BorderThickness="0">
+                                    <TextBlock Text="● Active now" FontSize="11" Foreground="{DynamicResource GoodBrush}" FontWeight="SemiBold" />
                                 </Border>
                                 <Border Style="{StaticResource Chip}" Padding="8,3" Margin="0,0,6,0" Visibility="{Binding Source, Converter={StaticResource NullVis}}">
-                                    <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{StaticResource Text2Brush}" />
+                                    <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{DynamicResource Text2Brush}" />
                                 </Border>
-                                <TextBlock Text="{Binding ColorSummary}" FontSize="12" Foreground="{StaticResource Text3Brush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding ColorSummary}" FontSize="12" Foreground="{DynamicResource Text3Brush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </WrapPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -120,18 +120,60 @@
                                 <TextBlock Text="Enabled" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" />
                             </StackPanel>
+                            <Button Content="Delete" ToolTip="Delete this profile" Foreground="{DynamicResource BadBrush}" Command="{Binding DataContext.DeleteCommand, ElementName=Page}" CommandParameter="{Binding}" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                             <Button x:Name="ProfileMore" Style="{StaticResource IconButton}" Content="&#xE712;" Margin="6,0,0,0" ToolTip="More actions" Click="ProfileMore_Click" />
                         </StackPanel>
                     </Grid>
                     <!-- Monitors this profile colors -->
                     <StackPanel Margin="0,16,0,0" Visibility="{Binding ShowMonitorRow, Converter={StaticResource BoolVis}}">
-                        <Border Height="1" Background="{StaticResource StrokeBrush}" Margin="0,0,0,14" />
+                        <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,0,0,14" />
                         <DockPanel>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="{Binding MonitorRowTip}">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="14" Foreground="{StaticResource Text2Brush}" Margin="0,0,8,0" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}" ToolTip="{Binding MonitorRowTip}">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" FontSize="14" Foreground="{DynamicResource Text2Brush}" Margin="0,0,8,0" />
                                 <TextBlock Text="Monitor" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </StackPanel>
-                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
+                            <Grid>
+                            <StackPanel Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}}">
+                                <ItemsControl ItemsSource="{Binding Monitors}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <RadioButton IsChecked="{Binding IsEditing, Mode=OneWay}" Click="MonitorTab_Click"
+                                                         ToolTip="{Binding Detail}" Margin="0,0,10,8" Cursor="Hand">
+                                                <RadioButton.Template>
+                                                    <ControlTemplate TargetType="RadioButton">
+                                                        <Border x:Name="Tile" Background="{DynamicResource Bg1Brush}" BorderBrush="{DynamicResource StrokeBrush}"
+                                                                BorderThickness="1" CornerRadius="10" Padding="14,10" MinWidth="178">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                                <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="23"
+                                                                           Foreground="{DynamicResource Text2Brush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                                <StackPanel Grid.Column="1">
+                                                                    <TextBlock Text="{Binding Display.Label}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                                                                    <TextBlock Text="{Binding DisplayCaption}" FontSize="11" Foreground="{DynamicResource Text2Brush}" Margin="0,4,0,0" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource Surface2Brush}" /></Trigger>
+                                                            <Trigger Property="IsChecked" Value="True">
+                                                                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                                <Setter TargetName="Tile" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource TextBrush}" /></Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </RadioButton.Template>
+                                            </RadioButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <DockPanel Margin="0,6,0,0" LastChildFill="False">
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ManageMonitor}" VerticalAlignment="Center" ToolTip="Enable saved desktop colors. Turning this off resets the display to neutral." />
+                                    <TextBlock Text="Enable color control" Foreground="{DynamicResource TextBrush}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </DockPanel>
+                            </StackPanel>
+                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Visibility="{Binding IsDefault, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource Segment}" Content="Main" GroupName="Mon"
                                                  ToolTip="Only your main monitor"
@@ -148,6 +190,7 @@
                                                  IsChecked="{Binding Target, Converter={StaticResource EnumEq}, ConverterParameter=Selected}" />
                                 </StackPanel>
                             </Border>
+                            </Grid>
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Monitors}" Margin="0,12,0,0" Visibility="{Binding ShowMonitorPicker, Converter={StaticResource BoolVis}}">
                             <ItemsControl.ItemsPanel>
@@ -166,7 +209,7 @@
                 </Border>
 
                 <!-- Color card -->
-                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <Border IsEnabled="{Binding ManageMonitor}" Style="{StaticResource Card}" Margin="0,14,0,0">
                     <StackPanel>
                         <Grid Margin="0,0,0,16">
                             <Grid.RowDefinitions>
@@ -182,22 +225,22 @@
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton Style="{StaticResource Segment}" Content="All channels" IsChecked="{Binding ChannelAll}" />
                                         <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding ChannelRed}">
-                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource RedChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Red" /></StackPanel>
+                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{DynamicResource RedChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Red" /></StackPanel>
                                         </RadioButton>
                                         <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding ChannelGreen}">
-                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource GreenChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Green" /></StackPanel>
+                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{DynamicResource GreenChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Green" /></StackPanel>
                                         </RadioButton>
                                         <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding ChannelBlue}">
-                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource BlueChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Blue" /></StackPanel>
+                                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{DynamicResource BlueChannelBrush}" Margin="0,0,6,0" /><TextBlock Text="Blue" /></StackPanel>
                                         </RadioButton>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <TextBlock Text="Live preview" Style="{StaticResource Sub}" VerticalAlignment="Center" Margin="0,0,8,0"
-                                           ToolTip="While you move a slider, your whole screen shows the result. It stops when you pick another profile or leave this window." />
+                                           ToolTip="Preview the selected profile on its target monitors. Off keeps the pre-edit colors while you edit; saved changes apply when you leave the editor." />
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DataContext.LivePreview, ElementName=Page}" Margin="0,0,14,0"
-                                          ToolTip="While you move a slider, your whole screen shows the result. It stops when you pick another profile or leave this window." />
+                                          ToolTip="Preview the selected profile on its target monitors. Off keeps the pre-edit colors while you edit; saved changes apply when you leave the editor." />
                                 <Button x:Name="TemplatesButton" Padding="11,6" Click="Templates_Click" ToolTip="Start from a preset look">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Style="{StaticResource Icon}" Text="&#xE790;" FontSize="12" Margin="0,0,7,0" />
@@ -231,36 +274,36 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Style="{StaticResource Icon}" Text="&#xE706;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="0" Style="{StaticResource Icon}" Text="&#xE706;" FontSize="15" Foreground="{DynamicResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="0" Grid.Column="1" Text="Brightness" Style="{StaticResource Label}" />
                                 <Slider Grid.Row="0" Grid.Column="2" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
                                         Value="{Binding Brightness}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="50" />
                                 <TextBox Grid.Row="0" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
                                          Text="{Binding Brightness, Converter={StaticResource Num}, ConverterParameter=0|%, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True" />
 
-                                <TextBlock Grid.Row="1" Style="{StaticResource Icon}" Text="&#xE793;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="1" Style="{StaticResource Icon}" Text="&#xE793;" FontSize="15" Foreground="{DynamicResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="1" Grid.Column="1" Text="Contrast" Style="{StaticResource Label}" />
                                 <Slider Grid.Row="1" Grid.Column="2" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
                                         Value="{Binding Contrast}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="50" />
                                 <TextBox Grid.Row="1" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
                                          Text="{Binding Contrast, Converter={StaticResource Num}, ConverterParameter=0|%, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True" />
 
-                                <TextBlock Grid.Row="2" Style="{StaticResource Icon}" Text="&#xE9D9;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="2" Style="{StaticResource Icon}" Text="&#xE9D9;" FontSize="15" Foreground="{DynamicResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="2" Grid.Column="1" Text="Gamma" Style="{StaticResource Label}" />
                                 <Slider Grid.Row="2" Grid.Column="2" Minimum="0.3" Maximum="2.8" SmallChange="0.01" LargeChange="0.1" VerticalAlignment="Center"
                                         Value="{Binding Gamma}" Foreground="{Binding ChannelBrush}" ui:SliderAssist.ResetValue="1" />
                                 <TextBox Grid.Row="2" Grid.Column="3" Style="{StaticResource ValueBox}" Margin="12,0,0,0"
                                          Text="{Binding Gamma, Converter={StaticResource Num}, ConverterParameter=0.00, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True" />
 
-                                <TextBlock Grid.Row="3" Grid.ColumnSpan="4" Style="{StaticResource Sub}" Foreground="{StaticResource WarnBrush}" Margin="0,2,0,6"
+                                <TextBlock Grid.Row="3" Grid.ColumnSpan="4" Style="{StaticResource Sub}" Foreground="{DynamicResource WarnBrush}" Margin="0,2,0,6"
                                            Text="Channels differ: these sliders set all three"
                                            Visibility="{Binding ChannelsDiffer, Converter={StaticResource BoolVis}}" />
 
-                                <Border Grid.Row="4" Grid.ColumnSpan="4" Height="1" Background="{StaticResource StrokeBrush}" Margin="0,8,0,6" />
+                                <Border Grid.Row="4" Grid.ColumnSpan="4" Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,8,0,6" />
 
-                                <TextBlock Grid.Row="5" Style="{StaticResource Icon}" Text="&#xE790;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="5" Style="{StaticResource Icon}" Text="&#xE790;" FontSize="15" Foreground="{DynamicResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DataContext.VibranceHint, ElementName=Page}" Style="{StaticResource Label}" TextWrapping="Wrap" />
-                                <Slider Grid.Row="5" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource VibranceGradient}"
+                                <Slider Grid.Row="5" Grid.Column="2"
                                         Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" VerticalAlignment="Center"
                                         Value="{Binding Vibrance}" ui:SliderAssist.ResetValue="50"
                                         IsEnabled="{Binding DataContext.VibranceAvailable, ElementName=Page}" />
@@ -268,9 +311,9 @@
                                          Text="{Binding Vibrance, Converter={StaticResource Num}, ConverterParameter=0|%, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True"
                                          IsEnabled="{Binding DataContext.VibranceAvailable, ElementName=Page}" />
 
-                                <TextBlock Grid.Row="6" Style="{StaticResource Icon}" Text="&#xE771;" FontSize="15" Foreground="{StaticResource Text2Brush}" Margin="0,0,12,0" />
+                                <TextBlock Grid.Row="6" Style="{StaticResource Icon}" Text="&#xE771;" FontSize="15" Foreground="{DynamicResource Text2Brush}" Margin="0,0,12,0" />
                                 <TextBlock Grid.Row="6" Grid.Column="1" Text="Hue" Style="{StaticResource Label}" />
-                                <Slider Grid.Row="6" Grid.Column="2" Style="{StaticResource SpectrumSlider}" Background="{StaticResource HueGradient}"
+                                <Slider Grid.Row="6" Grid.Column="2"
                                         Minimum="0" Maximum="359" SmallChange="1" LargeChange="10" VerticalAlignment="Center"
                                         Value="{Binding Hue}" ui:SliderAssist.ResetValue="0"
                                         IsEnabled="{Binding DataContext.HueAvailable, ElementName=Page}" />
@@ -278,7 +321,7 @@
                                          Text="{Binding Hue, Converter={StaticResource Num}, ConverterParameter=0|°, UpdateSourceTrigger=LostFocus}" ui:TextBoxAssist.CommitOnEnter="True"
                                          IsEnabled="{Binding DataContext.HueAvailable, ElementName=Page}" />
 
-                                <Border Grid.Row="7" Grid.ColumnSpan="4" Background="{StaticResource InfoSoftBrush}" CornerRadius="9" Padding="12,8" Margin="0,8,0,0"
+                                <Border Grid.Row="7" Grid.ColumnSpan="4" Background="{DynamicResource InfoSoftBrush}" CornerRadius="9" Padding="12,8" Margin="0,8,0,0"
                                         Visibility="{Binding DataContext.VibranceAvailable, ElementName=Page, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Fix" VerticalAlignment="Center"
@@ -311,7 +354,7 @@
                                         <TextBlock Text="REFERENCE" Style="{StaticResource Caption}" VerticalAlignment="Center" />
                                     </DockPanel>
                                     <Grid Height="126">
-                                        <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+                                        <Border CornerRadius="10" ClipToBounds="True" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1"
                                                 Visibility="{Binding ShowTestPattern, Converter={StaticResource BoolVis}}">
                                             <Grid>
                                                 <Grid.RowDefinitions>
@@ -320,7 +363,7 @@
                                                     <RowDefinition Height="9" />
                                                     <RowDefinition Height="26" />
                                                 </Grid.RowDefinitions>
-                                                <Rectangle Fill="{StaticResource HueGradient}" />
+                                                <UniformGrid Rows="1"><Rectangle Fill="#FF4D4D" /><Rectangle Fill="#FFD84D" /><Rectangle Fill="#4DFF6A" /><Rectangle Fill="#4DF0FF" /><Rectangle Fill="#4D6BFF" /><Rectangle Fill="#E04DFF" /></UniformGrid>
                                                 <UniformGrid Grid.Row="1" Rows="1">
                                                     <Rectangle Fill="#C0C0C0" /><Rectangle Fill="#FFFF00" /><Rectangle Fill="#00FFFF" /><Rectangle Fill="#00FF00" />
                                                     <Rectangle Fill="#FF00FF" /><Rectangle Fill="#FF0000" /><Rectangle Fill="#0000FF" />
@@ -338,7 +381,7 @@
                                             </Grid>
                                         </Border>
                                         <Button Visibility="{Binding ShowReference, Converter={StaticResource BoolVis}}" Command="{Binding OpenViewerCommand}"
-                                                Padding="0" Background="Black" BorderThickness="1" BorderBrush="{StaticResource StrokeBrush}" ToolTip="Fullscreen preview with this profile's colors">
+                                                Padding="0" Background="Black" BorderThickness="1" BorderBrush="{DynamicResource StrokeBrush}" ToolTip="Fullscreen preview with this profile's colors">
                                             <Grid ClipToBounds="True">
                                                 <Image Source="{Binding Reference}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6" CornerRadius="6" Padding="6,3" Background="#B3000000">
@@ -382,7 +425,7 @@
                                 <DataTemplate>
                                     <Border Style="{StaticResource Chip}" Margin="0,0,8,8" Padding="10,4,4,4">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontSize="13" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0">
+                                            <TextBlock FontSize="13" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
                                                         <Setter Property="Text" Value="&#xE7FC;" />
@@ -402,7 +445,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Style="{StaticResource Sub}" Foreground="{StaticResource WarnBrush}" Margin="0,0,0,8"
+                        <TextBlock Style="{StaticResource Sub}" Foreground="{DynamicResource WarnBrush}" Margin="0,0,0,8"
                                    Text="Add the game or app so this profile can switch on."
                                    Visibility="{Binding HasRules, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                         <WrapPanel>
